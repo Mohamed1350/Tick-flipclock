@@ -1,44 +1,12 @@
-const VERSION = "tick-v5";
-const SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
-];
-
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(VERSION)
-      .then(cache => cache.addAll(SHELL))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(key => key.startsWith("tick-") && key !== VERSION)
-          .map(key => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      const network = fetch(event.request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(VERSION).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      });
-      return cached || network;
-    })
-  );
-});
+// Bump VERSION on every release
+const VERSION='tick-v5';
+const SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tick-')&&x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);
+ if(r.method!=='GET'||(u.origin!==location.origin&&!/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)&&!u.href.startsWith('https://www.gstatic.com/firebasejs/')))return;
+ e.respondWith((async()=>{const c=await caches.open(VERSION),hit=await c.match(r,{ignoreSearch:r.mode==='navigate'});
+  const net=fetch(r).then(async res=>{if(res.ok||res.type==='opaque')await c.put(r,res.clone());return res});
+  if(r.mode==='navigate'){try{const res=await Promise.race([net,new Promise((_,no)=>setTimeout(no,3000))]);if(res.ok)return res}catch(_){}return hit||await c.match('index.html')||net}
+  if(hit){e.waitUntil(net.catch(()=>{}));return hit}
+  return net})())});

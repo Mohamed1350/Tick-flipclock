@@ -342,7 +342,7 @@ body.g1{--gbg:transparent;--gbl:1px;--gsh:inset 10px 0 14px -10px var(--gH),inse
 .ov{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);overflow:auto;display:grid;place-content:center;gap:12px;padding:24px;text-align:center}
 #acc,.ov{--w0:min(480px,88vw)}.ov>*{width:var(--w0)}
 #acc input,.ov input:not([type=range]){box-sizing:border-box;width:100%;padding:13px;border-radius:14px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:inherit;margin:4px 0}
-.ab{padding:12px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:inherit;margin:4px}
+.xb{cursor:pointer;transition:transform .15s;padding:12px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:inherit;margin:4px}
 .avg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.avg button{padding:0;border:2px solid transparent;border-radius:50%;background:none}.avg .on{border-color:var(--ink)}
 #cp{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--card);color:var(--ink);padding:18px;border-radius:24px 24px 0 0}
 #cp input{-webkit-appearance:none;width:100%;height:26px;border-radius:13px;margin:8px 0}#cp input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #222}
@@ -904,7 +904,7 @@ function initWheels(){document.querySelectorAll('.wh').forEach(w=>{const v=+w.da
 $('#setBody').addEventListener('input',e=>{if(e.target.id==='bgR'){D.botg=+e.target.value;$('#bgV').textContent=D.botg+'%';applyFont();save()}});
 $('#setBody').addEventListener('input',e=>{if(e.target.id==='bwR'){D.bw=+e.target.value;$('#bwV').textContent=D.bw+'%';applyFont();save()}});
 const ICO={sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>'};
-function syncLt(){const b=$('#bLt');b.innerHTML=D.lt?ICO.moon:ICO.sun;if(b.firstChild&&!RM)b.firstChild.animate([{transform:'rotate(-120deg) scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'})}
+function syncLt(){const b=$('#bLt');b.innerHTML=D.lt?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>':ICO.moon;if(b.firstChild&&!RM)b.firstChild.animate([{transform:'rotate(-120deg) scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'})}
 function flipLt(){D.lt=D.lt?0:1;rebuildT();if(!T[D.theme])D.theme='mono';theme();save();syncLt();if(sheet&&sheet.id==='set'){pvT=D.theme;ce=null;renderSet()}}
 const s2el=document.createElement('div');s2el.className='s2';cards[1].appendChild(s2el);
 document.documentElement.style.setProperty('--co',D.co==null?100:D.co);
@@ -1093,7 +1093,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 
 /* settings home, gestures, live preview, colour sliders */
 $('#setBody').insertAdjacentHTML('beforebegin','<div id="setHome"></div><div id="acc"></div>');
-const PG=[['acc','👤','Account','Profile, friends, password'],['basic','⚙️','General','Timer, format, tags'],['theme','🎨','Themes','Select clock theme'],['bg','🖼️','Background','Colour, gradient, image'],['nums','🔢','Numbers','Fonts, effects, drawing'],['card','🃏','Card','Size and liquid glass'],['alarm','🔔','Sound','Alarm and ticking']];
+const PG=[['acc','<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-5 15-5 16 0"/></svg>','Account','Profile, friends, password'],['basic','<svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>','General','Timer, format, tags'],['theme','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>','Themes','Select clock theme'],['bg','<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 6 7M15 9h.1"/></svg>','Background','Colour, gradient, image'],['nums','<svg viewBox="0 0 24 24"><path d="M9 4 7 20M17 4l-2 16M4 9h17M3 15h17"/></svg>','Numbers','Fonts, effects, drawing'],['card','<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM5 12h14"/></svg>','Card','Size and liquid glass'],['alarm','<svg viewBox="0 0 24 24"><path d="M6 17V10a6 6 0 0 1 12 0v7M4 17h16M10 20h4"/></svg>','Sound','Alarm and ticking']];
 const row=p=>`<button data-pg="${p[0]}"><i>${p[1]}</i><span>${p[2]}<small>${p[3]}</small></span></button>`;
 $('#setHome').innerHTML=`<div class="grp">${PG.slice(0,3).map(row).join('')}</div><div class="grp">${PG.slice(3).map(row).join('')}</div>`;
 const home=()=>$('#set').classList.remove('sec','acc');
@@ -1116,6 +1116,32 @@ document.addEventListener('click',e=>{const i=e.target.closest?.('input[type=col
   R[0].style.background='linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)';R[1].style.background=`linear-gradient(90deg,hsl(${h} 0% ${l}%),hsl(${h} 100% ${l}%))`;R[2].style.background=`linear-gradient(90deg,#000,hsl(${h} ${S}% 50%),#fff)`;
   if(send&&i.isConnected){i.value='#'+f(0)+f(8)+f(4);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}};
  upd();p.oninput=()=>upd(true);p.querySelector('button').onclick=()=>p.remove()},true);
+</script>
+<style>
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:90;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;transition:.3s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.danger{color:#f55!important}.au{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:8px 0}.au b{width:100%}#acc .au input{width:120px}
+#set #sq,#set #sqRes{display:none}
+#setHome svg{width:22px;height:22px}
+#stage{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#menu [data-m]{transition:height .35s,margin .35s,opacity .25s,transform .35s,background .25s}
+#menu:not(.modes) [data-m]:not(.on){height:0;margin-top:calc(-1*max(1vh,6px));opacity:0;transform:scale(.4);pointer-events:none;overflow:hidden}
+#menu:has([data-m=clock].on) :is(#play,#reset){display:none}
+#setBody>*,#setHome>*,#acc>*{animation:rise .35s both}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>
+{const m=document.querySelector('#menu'),st=document.querySelector('#stage'),set=document.querySelector('#set');
+m.addEventListener('click',e=>{if(!e.target.closest('[data-m]'))return;if(!m.classList.contains('modes')){e.stopPropagation();m.classList.add('modes')}else m.classList.remove('modes');menuShow(true)},true);
+const fit=()=>{const f=document.querySelector('#bFs');if(document.documentElement.requestFullscreen)f.style.display=D.afs?'none':'';
+ if(!m.classList.contains('show')){m.classList.remove('modes');st.style.transform='';return}
+ const k=new DOMMatrix(getComputedStyle(st).transform).a,r=[...document.querySelector('#digits').children].map(c=>c.getBoundingClientRect()).filter(x=>x.width);
+ if(!r.length)return;const w=(Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left)))/k,free=m.offsetLeft-8;
+ st.style.transform=(innerWidth+w)/2>free?`translateX(${(free-innerWidth)/2}px) scale(${Math.min(1,(free-12)/w)})`:''};
+let was;new MutationObserver(()=>{const on=m.classList.contains('show');if(on!==was){was=on;fit()}}).observe(m,{attributes:true,attributeFilter:['class']});
+let y=null,x;set.addEventListener('touchstart',e=>{y=set.scrollTop<=0&&e.touches.length===1&&!e.target.closest('input,canvas')?e.touches[0].clientY:null;x=e.touches[0].clientX},{passive:true});
+set.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(y!==null&&t.clientY-y>110&&Math.abs(t.clientX-x)<80)close();y=null},{passive:true});
+addEventListener('pointerup',()=>fsKeep(),true)}
 </script>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
@@ -1187,37 +1213,48 @@ A.onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];me=u;prof=null;quota=
  on(ref('users',u.uid),s=>{prof=s.data()?.name?s.data():null;document.activeElement?.blur();redraw()});
  on(ref('quota',u.uid),s=>{quota=s.data()||{};redraw()});
  on(F.query(F.collection(db,'events'),F.orderBy('at','desc'),F.limit(30)),s=>{feed=s.docs.map(d=>d.data()).reverse();redraw()});
- F.getDoc(ref('admins',u.uid)).then(s=>{admin=s.exists()}).catch(()=>{})});
+ F.getDoc(ref('admins',u.uid)).then(()=>{admin=true;if($('#set').classList.contains('acc'))renderAccount()}).catch(()=>{})});
 
 /* account page, friend requests, onboarding */
 const ids=Array.from({length:24},(_,i)=>'avatar-'+String(i+1).padStart(2,'0')),avs=cur=>`<div class="avg">${ids.map(i=>`<button data-av="${i}" class="${i===cur?'on':''}">${getAvatar(i)}</button>`).join('')}</div>`;
 const mine=k=>F.getDocs(F.query(F.collection(db,'requests'),F.where(k,'==',me.uid))).then(q=>q.docs).catch(()=>[]);
-window.renderAccount=async()=>{const B=$('#acc');if(!me||!prof){B.innerHTML='<p>You are not signed in.</p><button class="ab" data-x="start">Sign in or create account</button>';return}
+window.renderAccount=async()=>{const B=$('#acc');if(!me||!prof){B.innerHTML='<p>You are not signed in.</p><button class="xb" data-x="start">Sign in or create account</button>';return}
  const inc=(await mine('to')).filter(d=>d.data().st==='new');
  for(const d of await mine('from'))if(d.data().st==='ok'){await F.updateDoc(ref('users',me.uid),{friends:F.arrayUnion(d.data().to)});await F.deleteDoc(d.ref)}
  const fr=await Promise.all((prof.friends||[]).map(u=>F.getDoc(ref('users',u)).then(x=>x.data())));
- B.innerHTML=`<p id="am" role="status"></p><p>${h(me.email)} ${me.emailVerified?'✓':'<button class="ab" data-x="verify">Verify email</button>'}</p><input id="aName" value="${h(prof.name)}"><button class="ab" data-x="name">Change username</button><input id="aPw" type="password" placeholder="New password"><button class="ab" data-x="pw">Save password</button><h3>Friends</h3><input id="aFr" placeholder="Friend username"><button class="ab" data-x="add">Send request</button>${inc.map(d=>`<p>${h(d.data().name)} <button class="ab" data-ok="${d.id}">Approve</button></p>`).join('')}${fr.filter(Boolean).map(u=>`<p>${h(u.name)}</p>`).join('')}<h3>Avatar</h3>${avs(prof.av)}<button class="ab" data-x="out">Sign out</button><button class="ab" data-x="del" style="color:#f55">Delete account and data</button>`};
-const fail=(el,e)=>el.textContent=e.code==='auth/requires-recent-login'?'Sign out, sign in again, then retry.':e.message;
+ B.innerHTML=`<p id="am" role="status"></p><p>${h(me.email)} ${me.emailVerified?'✓':'<button class="xb" data-x="verify">Verify email</button>'}</p><input id="aName" value="${h(prof.name)}"><button class="xb" data-x="name">Change username</button><input id="aPw" type="password" placeholder="New password"><button class="xb" data-x="pw">Save password</button><h3>Friends</h3><input id="aFr" placeholder="Friend username"><button class="xb" data-x="add">Send request</button>${inc.map(d=>`<p>${h(d.data().name)} <button class="xb" data-ok="${d.id}">Approve</button></p>`).join('')}${fr.filter(Boolean).map(u=>`<p>${h(u.name)}</p>`).join('')}<h3>Avatar</h3>${avs(prof.av)}<button class="xb" data-x="out">Sign out</button><button class="xb" data-x="del" style="color:#f55">Delete account and data</button><div id="delBox"></div>${admin?'<h3>Admin</h3><button class="xb" data-x="admin">Show users</button><div id="adm"></div>':''}`};
+const toast=t=>{let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.append(e)}e.textContent=t;e.className='on';clearTimeout(e.t);e.t=setTimeout(()=>e.className='',3500)};
+const fail=(el,e)=>toast(e.code==='auth/requires-recent-login'?'Sign out, sign in again, then retry.':e.message);
 const AX={verify:async()=>{await A.sendEmailVerification(me);$('#am').textContent='Link sent.'},start:()=>{close();onboard()},
  name:async()=>{$('#sName')?.remove();const i=$('#aName');i.id='sName';try{await acts.name()}finally{i.id='aName'}},
  pw:async()=>{const i=$('#aPw');if(i.value.length<6)throw Error('Password needs 6+ characters.');if(me.providerData.some(x=>x.providerId==='password'))await A.updatePassword(me,i.value);else await A.linkWithCredential(me,A.EmailAuthProvider.credential(me.email,i.value));i.value='';$('#am').textContent='Password saved.'},
  add:async()=>{const x=await F.getDoc(ref('usernames',$('#aFr').value.trim().toLowerCase()||'-'));if(!x.exists()||x.data().uid===me.uid)throw Error('Username not found.');const to=x.data().uid;await F.setDoc(ref('requests',me.uid+'_'+to),{from:me.uid,to,name:prof.name,st:'new'});$('#am').textContent='Request sent.'},
- out:()=>A.signOut(auth).then(()=>setTimeout(renderAccount,300)),
- del:async()=>{if(Date.now()-Date.parse(me.metadata.lastSignInTime)>24e4)throw Error('For safety: sign out, sign in, then delete.');if(!confirm('Delete your account and all its data?'))return;
-  const ev=await F.getDocs(F.query(F.collection(db,'events'),F.where('uid','==',me.uid)));
-  for(const d of [...ev.docs,...await mine('to'),...await mine('from')])await F.deleteDoc(d.ref);
-  await F.deleteDoc(ref('quota',me.uid)).catch(()=>{});await F.deleteDoc(ref('usernames',prof.name));await F.deleteDoc(ref('users',me.uid));await A.deleteUser(me);localStorage.clear();location.reload()}};
+ out:async()=>{await A.signOut(auth);location.reload()},
+ del:async()=>{const pw=me.providerData.some(x=>x.providerId==='password');$('#delBox').innerHTML=`<p>This permanently deletes your account and data.</p>${pw?'<input id="dPw" type="password" placeholder="Your password">':''}<button class="xb danger" data-x="delNow">Yes, delete</button>`;$('#delBox').scrollIntoView({behavior:'smooth'})},
+ delNow:async()=>{const i=$('#dPw');if(i)await A.reauthenticateWithCredential(me,A.EmailAuthProvider.credential(me.email,i.value));else await A.reauthenticateWithPopup(me,new A.GoogleAuthProvider());
+  const u=me,name=prof.name;await wipe(u.uid,name);await A.deleteUser(u);localStorage.clear();location.reload()},
+ admin:async()=>{if(!admin)return;const q=await F.getDocs(F.query(F.collection(db,'users'),F.limit(500)));
+  $('#adm').innerHTML=q.docs.filter(d=>d.id!==me.uid).map(d=>`<div class="au" data-u="${h(d.id)}" data-n="${h(d.data().name)}"><b>${h(d.data().name||d.id)}</b><input type="number" min="0" max="50" placeholder="Daily limit" aria-label="Daily limit"><button class="xb" data-a="lim">Set limit</button><button class="xb" data-a="rst">Reset today</button><button class="xb danger" data-a="kill">Delete</button></div>`).join('')||'<p>No other users.</p>'}};
+async function wipe(uid,name){const get=(c,k)=>F.getDocs(F.query(F.collection(db,c),F.where(k,'==',uid))).then(q=>q.docs);
+ for(const d of [...await get('events','uid'),...await get('requests','from'),...await get('requests','to')])await F.deleteDoc(d.ref);
+ await F.deleteDoc(ref('quota',uid)).catch(()=>{});if(name)await F.deleteDoc(ref('usernames',name));await F.deleteDoc(ref('users',uid))}
+async function adminAct(t){const r=t.closest('.au'),uid=r.dataset.u,k=t.dataset.a;
+ if(k==='lim'){const v=r.querySelector('input').value;if(v==='')throw Error('Type a number from 0 to 50.');await F.setDoc(ref('quota',uid),{extra:Math.max(0,Math.min(50,v|0))-10},{merge:true});toast('Limit saved.')}
+ else if(k==='rst'){await F.setDoc(ref('quota',uid),{n:0},{merge:true});toast('Messages reset.')}
+ else if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again to delete';setTimeout(()=>{delete t.dataset.sure;t.textContent='Delete'},3000)}
+ else{await F.setDoc(ref('banned',uid),{at:Date.now()});await wipe(uid,r.dataset.n);r.remove();toast('Account data deleted.')}}
 $('#acc').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;try{
- if(d.x)await AX[d.x]();
+ if(d.a)await adminAct(t);
+ else if(d.x)await AX[d.x]();
  else if(d.av){await F.updateDoc(ref('users',me.uid),{av:d.av});setTimeout(renderAccount,200)}
  else if(d.ok){const r=ref('requests',d.ok);await F.updateDoc(ref('users',me.uid),{friends:F.arrayUnion(d.ok.split('_')[0])});await F.updateDoc(r,{st:'ok'});renderAccount()}}catch(x){fail($('#am')||t,x)}});
 function onboard(){const o=document.createElement('div');o.className='ov';document.body.append(o);
  const done=()=>{localStorage.setItem('tick.onb',1);o.remove()};
  const step=(n,av)=>{o.innerHTML=[
-  '<h1>Welcome to Tick</h1><p>Your flip clock and study timer.</p><button class="ab" data-s="1">Get started</button>',
-  '<h2>1/3 · Your account</h2><input id="oE" type="email" placeholder="Email"><input id="oP" type="password" placeholder="Password (6+)"><button class="ab" data-s="up">Create account</button><button class="ab" data-s="in">I have an account</button><button class="ab" data-s="g">Continue with Google</button>',
-  '<h2>2/3 · Username</h2><input id="oN" placeholder="letters, numbers, _"><button class="ab" data-s="n">Next</button>',
-  `<h2>3/3 · Avatar</h2>${avs(av)}`][n]+'<p id="om"></p><button class="ab" data-s="skip">Skip</button>'};
+  '<h1>Welcome to Tick</h1><p>Your flip clock and study timer.</p><button class="xb" data-s="1">Get started</button>',
+  '<h2>1/3 · Your account</h2><input id="oE" type="email" placeholder="Email"><input id="oP" type="password" placeholder="Password (6+)"><button class="xb" data-s="up">Create account</button><button class="xb" data-s="in">I have an account</button><button class="xb" data-s="g">Continue with Google</button>',
+  '<h2>2/3 · Username</h2><input id="oN" placeholder="letters, numbers, _"><button class="xb" data-s="n">Next</button>',
+  `<h2>3/3 · Avatar</h2>${avs(av)}`][n]+'<p id="om"></p><button class="xb" data-s="skip">Skip</button>'};
  const next=async()=>{(await F.getDoc(ref('users',auth.currentUser.uid))).data()?.name?done():step(2)};
  let name='';step(0);
  o.onclick=async e=>{const t=e.target.closest('button');if(!t)return;const k=t.dataset.s;try{
