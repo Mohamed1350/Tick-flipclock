@@ -405,7 +405,7 @@ function rebuildT(){Object.keys(T).forEach(k=>delete T[k]);Object.keys(TG).forEa
 let D={timer:1500,target:0,theme:'mono',tags:[],tag:'',mode:'clock',sessions:[],fs:'thin',cards:true,cr:11,h12:false,z:100,gp:4,afs:true,al:true,snd:'classic',vol:100,adur:4};
 try{Object.assign(D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 D.cth=Array.isArray(D.cth)?D.cth:[];D.lg=Math.min(4,Math.max(0,D.lg|0));D.bw=D.bw||100;{const c=(D.cth||[]).find(x=>'cu_'+x.id===D.theme);if(D.cm&&c){const a=c.d||[c.bg,c.card,c.ink];D.bg=c.bgm&&c.bgm.t!=='s'?c.bgm:{t:'c',c:a[0]};D.cc=a[1];D.ic=a[2];D.theme='mono'}else if(D.cm===false){D.lg=D.ce=D.ne=0;D.lgn=false}if(D.target&&!D.gd)D.gd=Math.round(D.target/60);['cm','cth','cdsets','target','mp'].forEach(k=>delete D[k])}
-rebuildT();if(!['clock','sw','tm'].includes(D.mode))D.mode='clock';if(!T[D.theme])D.theme='mono';D.cr=Math.min(40,Math.max(2,+D.cr||11));
+rebuildT();if(!['clock','sw','tm'].includes(D.mode))D.mode='clock';if(!T[D.theme])D.theme='mono';D.cr=Math.min(40,Math.max(2,+D.cr||11));D.ce=D.ne=0;
 D.z=Math.min(250,Math.max(30,+D.z||100));D.gp=Math.min(24,Math.max(0,+D.gp>=0?+D.gp:4));D.vol=Math.min(100,Math.max(5,+D.vol||100));if(![0,4,10,30].includes(+D.adur))D.adur=4;D.adur=+D.adur;
 D.tags=D.tags.map((t,i)=>typeof t==='string'?{n:t,c:PAL[i%PAL.length]}:t);
 const tc=n=>(D.tags.find(t=>t.n===n)||{}).c||'#8a8a8a';
@@ -692,7 +692,7 @@ const hx=c=>c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c;
 
 const embUi=(k,n2)=>`<div class="seg" style="margin-top:10px">${[['Off',0],['Raised',1],[n2,2]].map(([n,v])=>`<span data-em="${k}:${v}" class="${(D[k]|0)===v?'on':''}">${n}</span>`).join('')}</div>`;
 const embSt=k=>`<div class="note" style="margin-top:0;display:flex;justify-content:space-between">Strength<b id="${k}kV" style="color:var(--ink);font-weight:500">${D[k+'k']==null?60:D[k+'k']}%</b></div><input type="range" id="${k}kR" min="5" max="100" step="1" value="${D[k+'k']==null?60:D[k+'k']}">`;
-function renderSet(){const T1=D.timer,G=D.target;if(!T[pvT])pvT=D.theme;const PVS=st==='card'||st==='theme'||st==='nums';let P=PVS?(D.pvPos||'top'):'top';if(innerWidth<700&&(P==='left'||P==='right'))P='top';$('#set').classList.toggle('wide',P==='left'||P==='right');
+function renderSet(){const T1=D.timer,G=D.target;if(!T[pvT])pvT=D.theme;const PVS=st==='card'||st==='theme'||st==='nums'||st==='bg';let P=PVS?(D.pvPos||'top'):'top';if(innerWidth<700&&(P==='left'||P==='right'))P='top';$('#set').classList.toggle('wide',P==='left'||P==='right');
  const S={
  timer:`<div class="bx" data-id="timer" style="margin-top:12px"><div class="note" style="margin-top:0">Timer</div>${wheels([['i_h','h',99,Math.floor(T1/3600)],['i_m','m',59,Math.floor(T1/60)%60],['i_s','s',59,T1%60]])}</div>`,
  tags:acc('tags','Tags',`<div class="row"><input class="txt" id="tagIn" maxlength="20" placeholder="New tag"><button class="chip" id="tagAdd">Add</button></div>
@@ -726,7 +726,7 @@ function renderSet(){const T1=D.timer,G=D.target;if(!T[pvT])pvT=D.theme;const PV
  const own=`<div class="bx" style="margin-top:12px"><div class="note" style="margin-top:0">Your own numbers</div><div class="row wrap">${(D.nsets||[]).map(x=>`<button class="chip${D.fs==='mine'&&D.nsA===x.id?' on':''}" data-nsa="${x.id}">${esc(x.n)}</button><button class="chip" data-nse="${x.id}" aria-label="Edit">✎</button>`).join('')}<button class="chip" id="dwOpen">+ Draw new</button></div></div>`;
  if(st==='bg')cbm=D.bg||(cbm.t==='s'?cbm:{t:'s'});
  const tabs=[['basic','General'],['theme','Themes'],['bg','Background'],['nums','Numbers'],['card','Card'],['alarm','Sound']];
- const TB={basic:S.timer+S.gen+S.tags+(S.danger||''),theme:S.theme,bg:`<div id="bgBox" style="position:relative;overflow:hidden;height:130px;border-radius:14px;margin-top:12px"></div>${bgSec()}`,nums:S.nums+own+S.nfx+clr('ic','Numbers colour',th[3]),card:S.card+S.size+S.glass+S.cemb+clr('cc','Card colour',th[2]),alarm:S.alarm+S.tick};
+ const TB={basic:S.timer+S.gen+S.tags+(S.danger||''),theme:S.theme,bg:`<div id="bgBox" style="position:relative;overflow:hidden;height:130px;border-radius:14px;margin-top:12px"></div>${bgSec()}`,nums:S.nums+own+clr('ic','Numbers colour',th[3]),card:S.card+S.size+S.glass+(D.lg?'':clr('cc','Card colour',th[2])),alarm:S.alarm+S.tick};
  const GRIP='<div class="grip" id="pvGrip"><i></i><button class="gb" id="pvSz" aria-label="Preview size"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg></button></div>';
  $('#setBody').innerHTML=(sqHtml()+`<div class="seg">${tabs.map(([k,n])=>`<span data-st="${k}" class="${k===st?'on':''}">${n}</span>`).join('')}</div>`)+
   (PVS?'<div class="lkw '+P+'"><div id="pvBox" class="'+(P==='float'?'fl':'')+'"'+(P==='float'?' style="'+pvPosCss()+'"':'')+'>'+GRIP+'<div id="pvIn">'+(pvCur())+'</div></div><div class="lkc">':'')+TB[st]+(PVS?'</div></div>':'');initWheels();if(st==='bg')bgUi()}
@@ -748,7 +748,7 @@ $('#setBody').addEventListener('click',e=>{const t=e.target;
  else if(t.closest('[data-sq]')){sqGo(+t.closest('[data-sq]').dataset.sq)}
  else if(t.closest('#pvSz')){D.pvS=((D.pvS==null?1:D.pvS)+1)%3;save();renderSet()}
  else if(t.closest('#dwOpen')){drwOpen()}
- else if(t.closest('[data-qt]')){const k=t.closest('[data-qt]').dataset.qt;D.theme=k;pvT=k;ce=null;save();theme();renderSet()}
+ else if(t.closest('[data-qt]')){const k=t.closest('[data-qt]').dataset.qt;askTheme(k)}
  else if(t.closest('[data-qn]')){D.fs=D.fs==='mine'?'classic':'mine';save();applyFont();renderSet()}
  else if(t.closest('#rsKeep')){askReset(0)}
  else if(t.closest('#rsAll')){askReset(1)}
@@ -760,7 +760,7 @@ $('#setBody').addEventListener('click',e=>{const t=e.target;
  else if(t.closest('#tkSw,#pnSw,#vbSw,#gaSw')){const r=t.closest('.sr'),k={wkSw:'wake',tkSw:'tk',pnSw:'pinch',vbSw:'vib',gaSw:'gan'}[r.id];D[k]=D[k]===false;save();r.querySelector('.tg').classList.toggle('on',D[k]!==false);if(k==='wake')D.wake!==false?wl():wlOff();if(k==='gan')theme();}
  else if(tt){pvT=tt.dataset.th;$('#pvIn').innerHTML=pvHtml(pvT);document.querySelectorAll('.tt').forEach(b=>b.classList.toggle('sel',b===tt))}
  else if(ff){D.fs=ff.dataset.fs;save();applyFont();pvR();document.querySelectorAll('.fs').forEach(b=>b.classList.toggle('sel',b===ff));}
- else if(t.closest('#thApply')){D.theme=pvT;save();theme();$('#pvIn').innerHTML=pvHtml(pvT);renderSet()}
+ else if(t.closest('#thApply')){askTheme(pvT)}
  else if(t.closest('#botSw')){D.bot=!D.bot;save();applyFont();t.closest('#botSw').querySelector('.tg').classList.toggle('on',!!D.bot);const g=$('#botGap');if(g)g.style.display=D.bot?'':'none';pvR()}
  else if(t.closest('#cardSw')){D.cards=!D.cards;save();applyCards();t.closest('#cardSw').querySelector('.tg').classList.toggle('on',D.cards)}
  else if(t.closest('#h12Sw')){D.h12=!D.h12;save();t.closest('#h12Sw').querySelector('.tg').classList.toggle('on',D.h12);show(vals())}
@@ -970,7 +970,9 @@ function tick(){if(D.tk===false||RM||document.hidden)return;try{ac=ac||new(windo
  if(p.h){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(p.h*1.6,t);o.frequency.exponentialRampToValueAtTime(p.h,t+p.hl);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+p.hl);o.connect(g);g.connect(G);o.start(t);o.stop(t+p.hl+.02)}}catch(e){}}
 
 let cbm={t:'s'};const bgH=[];
-const bgSec0=()=>`<div class="note" style="margin-top:18px">Background style</div><div class="seg" id="bgT" style="margin-top:8px">${[['s','Theme'],['c','Colour'],['g','Gradient'],['i','Image'],['d','Draw']].map(([k,n])=>`<span data-bgt="${k}" class="${cbm.t===k?'on':''}" style="font-size:15px">${n}</span>`).join('')}</div>${cbm.t==='c'?`<input type="color" class="cc" id="bgCol" value="${cbm.c}" style="width:100%;margin-top:12px">`:''}${cbm.t==='g'?`<div class="crow" style="grid-template-columns:1fr 1fr"><label>Start colour<input type="color" class="cc" id="bgC1" value="${cbm.c1}"></label><label>End colour<input type="color" class="cc" id="bgC2" value="${cbm.c2}"></label></div><div class="note" style="margin-top:14px;display:flex;justify-content:space-between">Direction<b id="bgAV" style="color:var(--ink);font-weight:500">${cbm.a}°</b></div><input type="range" id="bgA" min="0" max="360" step="5" value="${cbm.a}"><div class="row wrap" style="margin-top:10px">${[['↑',0],['↗',45],['→',90],['↘',135],['↓',180],['↙',225],['←',270],['↖',315]].map(([n,v])=>`<button class="chip" data-bga="${v}">${n}</button>`).join('')}</div>`:cbm.t==='i'?`<div class="row" style="margin-top:12px"><label class="chip on" style="cursor:pointer">Choose image<input type="file" id="bgF" accept="image/*" hidden></label>${cbm.u?'<button class="chip" data-bgx="1">Remove</button>':''}</div>${cbm.u?`<div style="margin-top:12px;height:120px;border-radius:14px;background:url('${cbm.u}') center/cover;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)"></div>`:'<div class="note">No image yet.</div>'}`:cbm.t==='d'?`<canvas id="bgCv" width="640" height="400" style="width:100%;aspect-ratio:16/10;margin-top:12px;border-radius:14px;touch-action:none;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)"></canvas><div class="crow" style="grid-template-columns:1fr 2fr"><label>Brush<input type="color" class="cc" id="bgPc" value="${cbm.pc||'#ffffff'}"></label><label>Size<input type="range" id="bgPs" min="2" max="60" value="${cbm.ps||10}"></label></div><div class="row wrap" style="margin-top:12px"><button class="chip" data-bgd="fill">Fill</button><button class="chip" data-bgd="undo">Undo</button><button class="chip" data-bgd="clear">Clear</button></div>`:''}`;
+function askTheme(k){const o=document.createElement('div');o.className='ov';o.innerHTML='<h2>Apply theme</h2><button class="xb" data-t="c">Change colors only</button><button class="xb" data-t="f">Reset to the original theme</button><p>Reset removes glass, custom background and custom colors.</p><button class="xb" data-t="x">Cancel</button>';document.body.append(o);
+ o.onclick=e=>{const t=e.target.closest('[data-t]');if(!t)return;o.remove();if(t.dataset.t==='x')return;D.theme=pvT=k;D.cc=D.ic=null;if(t.dataset.t==='f'){D.bg=null;cbm={t:'s'};D.lg=0;D.lgn=false}ce=null;save();theme();renderSet()}}
+const bgSec0=()=>`<div class="note" style="margin-top:18px">Background style</div><div class="seg" id="bgT" style="margin-top:8px">${[['s','Theme'],['c','Colour'],['g','Gradient'],['i','Image']].map(([k,n])=>`<span data-bgt="${k}" class="${cbm.t===k?'on':''}" style="font-size:15px">${n}</span>`).join('')}</div>${cbm.t==='c'?`<input type="color" class="cc" id="bgCol" value="${cbm.c}" style="width:100%;margin-top:12px">`:''}${cbm.t==='g'?`<div class="crow" style="grid-template-columns:1fr 1fr"><label>Start colour<input type="color" class="cc" id="bgC1" value="${cbm.c1}"></label><label>End colour<input type="color" class="cc" id="bgC2" value="${cbm.c2}"></label></div><div class="note" style="margin-top:14px;display:flex;justify-content:space-between">Direction<b id="bgAV" style="color:var(--ink);font-weight:500">${cbm.a}°</b></div><input type="range" id="bgA" min="0" max="360" step="5" value="${cbm.a}"><div class="row wrap" style="margin-top:10px">${[['↑',0],['↗',45],['→',90],['↘',135],['↓',180],['↙',225],['←',270],['↖',315]].map(([n,v])=>`<button class="chip" data-bga="${v}">${n}</button>`).join('')}</div>`:cbm.t==='i'?`<div class="row" style="margin-top:12px"><label class="chip on" style="cursor:pointer">Choose image<input type="file" id="bgF" accept="image/*" hidden></label>${cbm.u?'<button class="chip" data-bgx="1">Remove</button>':''}</div>${cbm.u?`<div style="margin-top:12px;height:120px;border-radius:14px;background:url('${cbm.u}') center/cover;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)"></div>`:'<div class="note">No image yet.</div>'}`:cbm.t==='d'?`<canvas id="bgCv" width="640" height="400" style="width:100%;aspect-ratio:16/10;margin-top:12px;border-radius:14px;touch-action:none;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)"></canvas><div class="crow" style="grid-template-columns:1fr 2fr"><label>Brush<input type="color" class="cc" id="bgPc" value="${cbm.pc||'#ffffff'}"></label><label>Size<input type="range" id="bgPs" min="2" max="60" value="${cbm.ps||10}"></label></div><div class="row wrap" style="margin-top:12px"><button class="chip" data-bgd="fill">Fill</button><button class="chip" data-bgd="undo">Undo</button><button class="chip" data-bgd="clear">Clear</button></div>`:''}`;
 const bgSec=()=>bgSec0()+bgAdj();
 function bgOk(){D.bg=cbm.t==='s'?null:cbm;save();theme();bgPv()}
 function bgPv(){const p=$('#bgBox');if(!p)return;p.style.background=cbm.t==='c'?cbm.c:'var(--bg)';p.innerHTML=hasImg(cbm)?`<i style='position:absolute;inset:0;background-size:cover'></i>`:'';if(p.firstChild)p.firstChild.style.cssText+=bgiCss(cbm,.35)}
@@ -1083,11 +1085,12 @@ $('#prog').addEventListener('change',e=>{const k=e.target.dataset.goal;if(k){D[k
 {const r=renderRep;renderRep=function(){r();renderProg()}}
 
 /* avatars: getAvatar('avatar-01'..'avatar-24') */
-function getAvatar(id){const n=+String(id).slice(7)-1;if(!/^avatar-\d\d$/.test(id)||n<0||n>23)return'';
- const hair=['M24 42Q28 14 50 16Q74 16 76 42Q60 26 24 42','M22 62Q14 16 50 14Q86 16 78 62L70 38Q50 30 30 38Z','M25 38l5-20 10 10 10-16 10 16 10-10 5 20','M22 38h56M30 38Q30 12 50 12t20 26','M26 34a9 9 0 0 1 10-13a10 10 0 0 1 15-5a10 10 0 0 1 14 5a9 9 0 0 1 9 13','M38 20a12 10 0 1 1 24 0M26 42Q50 16 74 42','M28 30L22 8l20 12M72 30l6-22-20 12',''];
- const eyes=['M38 46v4M62 46v4','M33 48q5-6 10 0M57 48q5-6 10 0','M31 48a8 8 0 1 0 16 0a8 8 0 1 0-16 0M53 48a8 8 0 1 0 16 0a8 8 0 1 0-16 0M47 48h6','M33 48h10M57 46v4','M31 42h16v11H31zM53 42h16v11H53zM47 46h6','M38 48h.1M62 48h.1'];
- const mouth=['M38 62q12 11 24 0','M40 64h20','M45 64a5 6 0 1 0 10 0a5 6 0 1 0-10 0','M36 60h28q-14 20-28 0','M40 66q12-8 20-4','M34 62q8-7 16 0q8-7 16 0'];
- return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="48" fill="#fff"/><path d="M26 92q4-16 24-16t24 16"/><circle cx="50" cy="50" r="28" fill="#fff"/><path d="${hair[n%8]}"/><path d="${eyes[(n+(n>>3))%6]}"/><path d="${mouth[(n*5+(n>>3))%6]}"/></svg>`}
+function getAvatar(id){const n=(Math.max(1,+String(id).slice(7)||1)-1)%10;
+ const short='M31 42Q27 18 48 18Q56 12 64 20Q76 24 70 44Q66 30 56 30Q52 38 40 34L42 30Q34 34 31 42',beanie='M30 36Q30 12 51 12Q72 14 71 36ZM29 36h43v8H29zM38 36v8M47 36v8M56 36v8M65 36v8',
+ long='M31 44Q28 14 52 16Q74 18 71 46Q76 66 82 74Q70 78 66 68M31 44Q28 66 20 74Q32 78 36 68M32 40Q50 38 58 24Q62 36 71 40',bun='M31 44Q30 22 50 22T71 44Q60 28 31 44M42 20a9 8 0 1 1 17 1',bob='M29 62Q22 18 51 16Q80 18 73 62L65 58V36Q50 40 37 32V58Z',
+ curly='M31 42a8 8 0 0 1 2-14a9 9 0 0 1 12-10a9 9 0 0 1 15 0a9 9 0 0 1 10 10a8 8 0 0 1 1 14',pony=bun+'M68 28Q88 30 80 58Q76 44 70 40',
+ hair=[long,bun,bob,pony,long+'M36 22Q50 28 68 26',short,beanie,curly,short+'M33 28l-4-8 12 4',beanie][n],glasses=[1,0,0,0,1,0,1,0,1,0][n]?'M36 46a7 7 0 1 0 14 0a7 7 0 1 0-14 0M54 46a7 7 0 1 0 14 0a7 7 0 1 0-14 0M50 45q2-2 4 0':'';
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" style="stroke:var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="48" style="fill:var(--bg)"/><path d="M32 40Q32 66 50 72Q68 68 70 40M43 69v9q8 8 16 0V69M18 90q4-12 25-14l8 8 8-8q18 3 24 14M45 82l-2 12M57 82l2 12M39 41q5-3 10-1M55 40q5-2 10 1M41 47h5M57 47h5M52 48l-2 9h4M45 63q7 ${n%2?5:2} 13-1"/><path d="${hair}"/><path d="${glasses}"/></svg>`}
 window.getAvatar=getAvatar;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
@@ -1129,6 +1132,15 @@ document.addEventListener('click',e=>{const i=e.target.closest?.('input[type=col
 #menu:has([data-m=clock].on) :is(#play,#reset){display:none}
 #setBody>*,#setHome>*,#acc>*{animation:rise .35s both}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sr{border-top:0!important}.grp button{border:0!important}
+#setHome{display:flex!important;flex-direction:column;gap:0!important}.grp{width:100%}
+#set #setBody>.seg{display:none!important}
+#set.sec #setBody,#set.sec #acc,#set #setHome{animation:page .4s cubic-bezier(.2,.8,.2,1)}@keyframes page{from{opacity:0;transform:translateX(36px)}}
+input[type=color]{width:40px!important;height:40px!important;padding:0!important;border:2px solid var(--ln)!important;border-radius:50%!important;overflow:hidden;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.ov{animation:rise .35s}.ov .xb{margin:0}
+#acc .line{display:flex;justify-content:space-between;width:100%;padding:16px;margin:6px 0;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit}
+#acc .avg button{background:none;border:2px solid transparent;border-radius:50%;padding:2px}#acc .avg button.on{border-color:var(--ink)}
 </style>
 <script>
 {const m=document.querySelector('#menu'),st=document.querySelector('#stage'),set=document.querySelector('#set');
@@ -1165,7 +1177,7 @@ const run=f=>f().catch(e=>say(e.code==='auth/requires-recent-login'?'Sign out, s
 
 async function render(){
  const B=$('#socBody');say('');
- $('#socTabs').innerHTML=me&&prof?['feed','ranks','challenges'].map(t=>`<button class="b" data-tab="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join(''):'';
+ $('#socTabs').innerHTML=me&&prof?['feed','ranks','challenges','friends'].map(t=>`<button class="b" data-tab="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join(''):'';
  if(!me){B.innerHTML='<button class="b" data-s="google">Sign in with Google</button><input id="sId" placeholder="Email or username"><input id="sPw" type="password" placeholder="Password"><button class="b" data-s="in">Sign in</button><button class="b" data-s="up">Create account with email</button><button class="b" data-s="forgot">Reset password</button>';return}
  if(!prof){B.innerHTML='<p>Choose a username: 3 to 20 letters, numbers or _</p><input id="sName"><button class="b" data-s="name">Save username</button>';return}
  if(tab==='feed'){const left=10+(quota.extra||0)-(quota.day===day()?quota.n:0);
@@ -1177,7 +1189,7 @@ async function render(){
  else if(tab==='challenges'){const [c,q]=await Promise.all([F.getDocs(F.query(F.collection(db,'challenges'),F.orderBy('to','desc'),F.limit(5))),F.getDocs(F.query(F.collection(db,'users'),F.limit(50)))]),d=day();
   B.innerHTML='<input id="cName" maxlength="40" placeholder="Challenge name"><div class="row"><input id="cDays" type="number" min="1" max="90" placeholder="Number of days"><button class="b" data-s="challenge">Start challenge</button></div>'+c.docs.map(x=>{const k=x.data(),r=q.docs.map(y=>y.data()).map(u=>[u,Object.entries(u.days||{}).reduce((a,[n,v])=>+n>=k.from&&+n<=k.to?a+v:a,0)]).filter(y=>y[1]>0).sort((a,b)=>b[1]-a[1]);
    return `<h3>${h(k.name)}</h3><small>${d>k.to?'Finished. Final results':k.to-d+1+' days left'}</small>`+(r.map(([u,s],i)=>`<div class="m">${i+1} ${getAvatar(u.av)}<b>${h(u.name)}</b><small>${Math.floor(s/3600)}h ${Math.floor(s/60)%60}m</small></div>`).join('')||'<small>No time recorded yet.</small>')}).join('')}
- else B.innerHTML=`<p>${h(me.email)} ${me.emailVerified?'(verified)':'<button class="b" data-s="verify">Send verification link</button>'}</p><input id="sName" value="${h(prof.name)}"><button class="b" data-s="name">Change username</button><input id="sPw" type="password" placeholder="New password"><button class="b" data-s="pw">Save password</button><div class="avs">${Array.from({length:24},(_,i)=>{const id='avatar-'+String(i+1).padStart(2,'0');return `<button class="b av" data-av="${id}" aria-label="${id}">${getAvatar(id)}</button>`}).join('')}</div><button class="b" data-s="out">Sign out</button>`}
+ else await friendsUI(B)}
 
 function post(text,extra={}){const r=F.doc(F.collection(db,'events'));return [r,{uid:me.uid,name:prof.name,av:prof.av,text,at:Date.now(),...extra}]}
 const acts={
@@ -1216,17 +1228,28 @@ A.onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];me=u;prof=null;quota=
  F.getDoc(ref('admins',u.uid)).then(()=>{admin=true;if($('#set').classList.contains('acc'))renderAccount()}).catch(()=>{})});
 
 /* account page, friend requests, onboarding */
-const ids=Array.from({length:24},(_,i)=>'avatar-'+String(i+1).padStart(2,'0')),avs=cur=>`<div class="avg">${ids.map(i=>`<button data-av="${i}" class="${i===cur?'on':''}">${getAvatar(i)}</button>`).join('')}</div>`;
+const ids=Array.from({length:10},(_,i)=>'avatar-'+String(i+1).padStart(2,'0')),avs=cur=>`<div class="avg">${ids.map(i=>`<button data-av="${i}" class="${i===cur?'on':''}">${getAvatar(i)}</button>`).join('')}</div>`;
 const mine=k=>F.getDocs(F.query(F.collection(db,'requests'),F.where(k,'==',me.uid))).then(q=>q.docs).catch(()=>[]);
-window.renderAccount=async()=>{const B=$('#acc');if(!me||!prof){B.innerHTML='<p>You are not signed in.</p><button class="xb" data-x="start">Sign in or create account</button>';return}
- const inc=(await mine('to')).filter(d=>d.data().st==='new');
+async function friendsUI(B){const inc=(await mine('to')).filter(d=>d.data().st==='new');
  for(const d of await mine('from'))if(d.data().st==='ok'){await F.updateDoc(ref('users',me.uid),{friends:F.arrayUnion(d.data().to)});await F.deleteDoc(d.ref)}
  const fr=await Promise.all((prof.friends||[]).map(u=>F.getDoc(ref('users',u)).then(x=>x.data())));
- B.innerHTML=`<p id="am" role="status"></p><p>${h(me.email)} ${me.emailVerified?'✓':'<button class="xb" data-x="verify">Verify email</button>'}</p><input id="aName" value="${h(prof.name)}"><button class="xb" data-x="name">Change username</button><input id="aPw" type="password" placeholder="New password"><button class="xb" data-x="pw">Save password</button><h3>Friends</h3><input id="aFr" placeholder="Friend username"><button class="xb" data-x="add">Send request</button>${inc.map(d=>`<p>${h(d.data().name)} <button class="xb" data-ok="${d.id}">Approve</button></p>`).join('')}${fr.filter(Boolean).map(u=>`<p>${h(u.name)}</p>`).join('')}<h3>Avatar</h3>${avs(prof.av)}<button class="xb" data-x="out">Sign out</button><button class="xb" data-x="del" style="color:#f55">Delete account and data</button><div id="delBox"></div>${admin?'<h3>Admin</h3><button class="xb" data-x="admin">Show users</button><div id="adm"></div>':''}`};
+ B.innerHTML=`<input id="aFr" placeholder="Friend username"><button class="xb" id="aAdd">Send request</button>${inc.map(d=>`<div class="m">${h(d.data().name)} <button class="xb" data-fok="${h(d.id)}">Accept</button></div>`).join('')}${fr.filter(Boolean).map(u=>`<div class="m">${getAvatar(u.av)}<b>${h(u.name)}</b></div>`).join('')||'<small>No friends yet. Send a request by username.</small>'}`;
+ $('#aAdd').onclick=()=>run(async()=>{await AX.add();toast('Request sent ✓')});
+ B.querySelectorAll('[data-fok]').forEach(x=>x.onclick=()=>run(async()=>{const id=x.dataset.fok;await F.updateDoc(ref('users',me.uid),{friends:F.arrayUnion(id.split('_')[0])});await F.updateDoc(ref('requests',id),{st:'ok'});await render()}))}
+window.renderAccount=async()=>{const B=$('#acc');if(!me||!prof){B.innerHTML='<p>You are not signed in.</p><button class="xb" data-x="start">Sign in or create account</button>';return}
+ B.innerHTML=`<p>${h(me.email)}</p><button class="line" data-x="pwPage"><span>Password</span><small>Change</small></button><button class="line" data-x="edit"><span>${h(prof.name)}</span><small>Tap to change username</small></button><div id="ed" hidden><input id="aName" value="${h(prof.name)}" autocapitalize="off"><p id="av" role="status"></p><button class="xb" data-x="name">Save username</button></div><h3>Avatar</h3>${avs(prof.av)}<button class="xb" data-x="out">Sign out</button><button class="xb danger" data-x="del">Delete account and data</button><div id="delBox"></div>${admin?'<h3>Admin</h3><button class="xb" data-x="admin">Show users</button><div id="adm"></div>':''}`;
+ let tm;$('#aName').oninput=e=>{clearTimeout(tm);const n=e.target.value.trim().toLowerCase(),o=$('#av');if(!/^[a-z0-9_]{3,20}$/.test(n)){o.textContent='Use 3 to 20 letters, numbers or _';return}o.textContent='Checking…';tm=setTimeout(async()=>{const x=await F.getDoc(ref('usernames',n));o.textContent=n===prof.name?'This is your username':x.exists()?'✗ Taken':'✓ Available'},400)}};
+function pwPage(){const has=me.providerData.some(x=>x.providerId==='password'),o=document.createElement('div');o.className='ov';
+ o.innerHTML=`<h2>${has?'Change password':'Set a password'}</h2>${has?'<input id="p0" type="password" placeholder="Current password">':''}<input id="p1" type="password" placeholder="New password (6+)"><button class="xb" data-p="save">Save</button>${has?'<button class="xb" data-p="forgot">Forgot password</button>':''}<button class="xb" data-p="back">Back</button>`;document.body.append(o);
+ o.onclick=async e=>{const k=e.target.closest('[data-p]')?.dataset.p;if(!k)return;try{if(k==='back')return o.remove();
+  if(k==='forgot'){await A.sendPasswordResetEmail(auth,me.email);return toast('Reset link sent to your email.')}
+  const n=o.querySelector('#p1').value;if(n.length<6)throw Error('Password needs 6+ characters.');
+  if(has){await A.reauthenticateWithCredential(me,A.EmailAuthProvider.credential(me.email,o.querySelector('#p0').value));await A.updatePassword(me,n)}else await A.linkWithCredential(me,A.EmailAuthProvider.credential(me.email,n));
+  o.remove();toast('Password saved ✓')}catch(x){toast(x.code==='auth/invalid-credential'?'Current password is wrong.':x.message)}}}
 const toast=t=>{let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.append(e)}e.textContent=t;e.className='on';clearTimeout(e.t);e.t=setTimeout(()=>e.className='',3500)};
 const fail=(el,e)=>toast(e.code==='auth/requires-recent-login'?'Sign out, sign in again, then retry.':e.message);
-const AX={verify:async()=>{await A.sendEmailVerification(me);$('#am').textContent='Link sent.'},start:()=>{close();onboard()},
- name:async()=>{$('#sName')?.remove();const i=$('#aName');i.id='sName';try{await acts.name()}finally{i.id='aName'}},
+const AX={pwPage:async()=>pwPage(),edit:async()=>{$('#ed').hidden=!$('#ed').hidden},verify:async()=>{await A.sendEmailVerification(me);$('#am').textContent='Link sent.'},start:()=>{close();onboard()},
+ name:async()=>{$('#sName')?.remove();const i=$('#aName');i.id='sName';try{await acts.name();if($('#socMsg').textContent===''){toast('Username saved ✓');setTimeout(renderAccount,400)}else toast($('#socMsg').textContent)}finally{i.id='aName'}},
  pw:async()=>{const i=$('#aPw');if(i.value.length<6)throw Error('Password needs 6+ characters.');if(me.providerData.some(x=>x.providerId==='password'))await A.updatePassword(me,i.value);else await A.linkWithCredential(me,A.EmailAuthProvider.credential(me.email,i.value));i.value='';$('#am').textContent='Password saved.'},
  add:async()=>{const x=await F.getDoc(ref('usernames',$('#aFr').value.trim().toLowerCase()||'-'));if(!x.exists()||x.data().uid===me.uid)throw Error('Username not found.');const to=x.data().uid;await F.setDoc(ref('requests',me.uid+'_'+to),{from:me.uid,to,name:prof.name,st:'new'});$('#am').textContent='Request sent.'},
  out:async()=>{await A.signOut(auth);location.reload()},
