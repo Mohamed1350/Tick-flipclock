@@ -786,7 +786,7 @@ const fmtU=s=>{s=Math.max(0,Math.round(s/60));const h=Math.floor(s/60),m=s%60;re
 const nice=m=>{const p=10**Math.floor(Math.log10(m)),f=m/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p};
 function rng(){const now=new Date(),{p,o}=rp;let a,b;
  if(p==='day'){a=dayStart(now);a.setDate(a.getDate()+o);b=new Date(a);b.setDate(b.getDate()+1)}
- else if(p==='week'){a=dayStart(now);a.setDate(a.getDate()-((a.getDay()+6)%7)+o*7);b=new Date(a);b.setDate(b.getDate()+7)}
+ else if(p==='week'){a=dayStart(now);a.setDate(a.getDate()-((a.getDay()+2)%7)+o*7);b=new Date(a);b.setDate(b.getDate()+7)}
  else if(p==='month'){a=new Date(now.getFullYear(),now.getMonth()+o,1);b=new Date(a.getFullYear(),a.getMonth()+1,1)}
  else{a=new Date(now.getFullYear()+o,0,1);b=new Date(a.getFullYear()+1,0,1)}
  return[a,b]}
@@ -836,8 +836,6 @@ function renderRep(){const[a,b]=rng(),p=rp.p,A=agg(a,b,p),days=Math.round((b-a)/
    <text x="100" y="95" text-anchor="middle" font-size="15" style="fill:var(--mut)">Total</text><text x="100" y="118" text-anchor="middle" font-size="19">${fmtT(tot)}</text></svg>
    <button class="btn ed" id="edBtn" aria-label="Edit time"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button></div></div>
  </div><div>
-  <div class="panel ch"><div class="ph">Activity</div><div class="cw">${grid}<div class="bars">${bars}</div></div>
-  <div class="xl">${xl}</div>${A.n?'':'<div class="note" style="text-align:center">No sessions in this period</div>'}</div>
  </div></div>`;
  setTimeout(()=>{document.querySelectorAll('#repBody [data-w]').forEach(x=>x.style.width=x.dataset.w+'%');
   document.querySelectorAll('#repBody circle[data-d]').forEach(x=>x.style.strokeDasharray=x.dataset.d);
@@ -1076,12 +1074,9 @@ $('#dwOk').onclick=drwClose;$('#dwX').onclick=drwClose;
 applyEmb();theme();applyFont();applyCards();applyLayout();sync();show(vals());menuShow(true);autoFs();
 
 /* progress */
-function renderProg(){const day=n=>{const d=dayStart();d.setDate(d.getDate()+n);return d},tot=(a,b)=>agg(day(a),day(b),'day').tot,w=-((new Date().getDay()+6)%7);
- const t=tot(0,1),wk=tot(w,w+7),last=tot(w-7,w),same=tot(w-7,-6),diff=wk-same;
- let n=0,i=t>0?0:-1;while(n<3650&&tot(i,i+1)>0){n++;i--}
- const card=(name,v,k,def)=>{const g=(D[k]||def)*60;return`<div>${name}<b>${fmtT(v)}</b><progress max="${g}" value="${Math.min(v,g)}"></progress>${Math.round(v/g*100)}% of goal<br><label>Goal <input type="number" min="1" data-goal="${k}" value="${+(g/3600).toFixed(2)}" step="0.5"> h</label></div>`};
- $('#prog').innerHTML=`<div class="pgr">${card('Today',t,'gd',120)}${card('This week',wk,'gw',600)}<div>Compared with last week<b>${diff<0?'−':'+'}${fmtT(Math.abs(diff))}</b>vs the same days · last week total ${fmtT(last)}</div><div>Study streak<b>${n} ${n===1?'day':'days'}</b>${t>0?'Today counted':'Study today to keep it going'}</div></div>`}
-$('#prog').addEventListener('change',e=>{const k=e.target.dataset.goal;if(k){D[k]=Math.max(1,Math.round(e.target.value*60)||1);save();renderProg()}});
+function renderProg(){const day=n=>{const d=dayStart();d.setDate(d.getDate()+n);return d},tot=(a,b)=>agg(day(a),day(b),'day').tot,w=-((new Date().getDay()+2)%7);
+ const t=tot(0,1),card=(name,d,note)=>`<div>${name}<b>${d<0?'−':'+'}${fmtT(Math.abs(d))}</b>${note}</div>`;
+ $('#prog').innerHTML=`<div class="pgr">${card('Compared with last day',t-tot(-1,0),'Yesterday '+fmtT(tot(-1,0)))}${card('Compared with last week',tot(w,w+7)-tot(w-7,-6),'Last week '+fmtT(tot(w-7,w)))}</div><p class="wkn">Your week starts on Friday.</p>`}
 {const r=renderRep;renderRep=function(){r();renderProg()}}
 
 /* avatars: getAvatar('avatar-01'..'avatar-24') */
@@ -1171,9 +1166,26 @@ button{transition:transform .15s,filter .2s,background .2s}button:active{filter:
 .hero{text-align:center;padding:18px;border-radius:24px;background:var(--card);margin-bottom:10px}.big{font-size:40px;font-variant-numeric:tabular-nums}
 .dot2[hidden]{display:none}.fc .fi{align-items:stretch;overflow:visible}.chs{display:block}.pbar{width:100%;height:8px;border-radius:4px;background:var(--bg)}.bar i{display:block;height:100%;border-radius:4px;background:var(--ink);transition:width .6s}
 .bdg:not(:empty){margin-inline-start:8px;background:#e55;color:#fff;border-radius:10px;padding:0 7px}.lk2{align-self:flex-start;background:none;border:0;color:#f66;font:inherit;font-size:12px;padding:2px 0}.chat select{background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:12px;font:inherit}
-#setHome::after{content:'Version 17';display:block;text-align:center;opacity:.5;font-size:12px;padding:12px}
+#setHome::after{content:'Version 20';display:block;text-align:center;opacity:.5;font-size:12px;padding:12px}
 .hero.on{border:2px solid #3c6}.hero .xb{margin-top:10px}.rk .top{display:flex;justify-content:space-between;gap:8px}.rk .td{font-size:16px}
 .inv{border:1px dashed var(--ink);border-radius:20px;padding:14px;text-align:center;display:grid;gap:8px;justify-items:center}
+#menu{flex-direction:row!important;top:auto!important;right:auto!important;left:50%!important;bottom:max(12px,env(safe-area-inset-bottom))!important;transform:translate(-50%,40px)!important}
+#menu.show{transform:translate(-50%,0)!important}#menu hr{display:none}#menu .btn{width:min(calc(var(--b)*1.2),12vw)!important;height:min(calc(var(--b)*1.2),12vw)!important;flex:none}
+#menu:not(.modes) [data-m]:not(.on){width:0!important;margin:0 0 0 calc(-1*max(1vh,6px))!important}
+#hm [data-p]{display:flex;flex-direction:column;gap:10px}#hm [data-p][hidden]{display:none}.cl .top{display:flex;justify-content:space-between;gap:8px}.two{display:flex;gap:8px}.two>*{flex:1}.xb.sel{background:var(--ink)!important;color:var(--bg)!important}
+.deck{height:210px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border-radius:24px}.deck .hero{height:100%;box-sizing:border-box;margin:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cl{display:flex;flex-direction:column;gap:10px}.cl .hero{display:flex;flex-direction:column;gap:8px}.cl .fc{background:var(--bg)}.cl .fc .pbar{background:var(--card)}
+.popb input:not([type=checkbox]){width:100%;box-sizing:border-box;padding:13px 16px;border-radius:16px;border:1px solid #8886;background:var(--bg);color:var(--ink);font:inherit}
+.popb .fc{background:var(--bg)}.popb .fc .xb{width:auto;padding:8px 14px}
+.rnav{display:flex;justify-content:space-between;align-items:center;margin:10px 0}.tdonut{flex:none;width:190px;height:190px;border-radius:50%;margin:10px auto;display:grid;place-items:center}.tdonut>div{width:140px;height:140px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:24px}
+.tbars{flex:none;display:flex;align-items:flex-end;gap:3px;height:120px;margin:12px 0}.tbars i{flex:1;min-height:2px;background:var(--ink);border-radius:4px}.sw2{width:14px;height:14px;border-radius:5px}
+.rg{display:block!important}.wkn{text-align:center;opacity:.6;font-size:13px}
+.xb.nf{background:linear-gradient(120deg,#5b8cff,#9b5bff)!important;color:#fff!important}.xb.ok{background:#2fae62!important;color:#fff}
+#rep.ro #edBtn{display:none}.popb h3{margin:6px 0 0;text-align:start;font-size:14px;opacity:.7}.popb .res,.popb .in,.popb .out{display:flex;flex-direction:column;gap:8px}
+.chal{background:linear-gradient(160deg,#5b8cff2e,#9b5bff1f 55%,var(--card))!important}.cring{--p:0%;width:170px;height:170px;border-radius:50%;margin:6px auto;display:grid;place-items:center;background:conic-gradient(#7b74ff var(--p),#8884 0)}.cring>div{width:144px;height:144px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:19px;font-weight:600;padding:8px;box-sizing:border-box}
+.medal{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#8884;flex:none;font-size:13px}.fc.lead{box-shadow:0 0 0 2px #f5c542,0 0 18px #f5c54255}.lead .medal{background:#f5c542;color:#000}.chal .pbar i{background:linear-gradient(90deg,#5b8cff,#9b5bff)}
+.duo{justify-content:center;align-items:center;gap:16px;padding:16px;overflow:auto}.pair{display:flex;gap:12px;width:100%;max-width:700px}.side{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 8px;border-radius:28px;background:var(--card);border:2px solid transparent;transition:.4s}.side.on{border-color:#3c6;box-shadow:0 0 30px #3c64}.side .avi{width:64px;height:64px}.side span{font-size:clamp(28px,7vw,64px);font-variant-numeric:tabular-nums}.tg2{text-align:center}.duo .two{width:100%;max-width:400px}
+.conf{position:fixed;top:-12px;width:8px;height:14px;z-index:200;pointer-events:none;animation:fall 2s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 </style>
 <script>
 {const a=new URLSearchParams(location.search).get('add');if(a){localStorage.setItem('tick.add',a);history.replaceState(null,'',location.pathname)}}
@@ -1186,10 +1198,9 @@ new MutationObserver(()=>document.querySelectorAll('input[type=password]:not([da
 m.addEventListener('click',e=>{if(!e.target.closest('[data-m]'))return;if(!m.classList.contains('modes')){e.stopPropagation();m.classList.add('modes')}else m.classList.remove('modes');menuShow(true)},true);
 const fit=()=>{const f=document.querySelector('#bFs');if(document.documentElement.requestFullscreen)f.style.display=D.afs?'none':'';
  if(!m.classList.contains('show')){m.classList.remove('modes');st.style.transform='';return}
- const k=new DOMMatrix(getComputedStyle(st).transform).a,r=[...document.querySelector('#digits').children].map(c=>c.getBoundingClientRect()).filter(x=>x.width);
- if(!r.length)return;const w=(Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left)))/k,free=m.offsetLeft-8;
- st.style.transform=(innerWidth+w)/2>free?`translateX(${(free-innerWidth)/2}px) scale(${Math.min(1,(free-12)/w)})`:''};
-let was;new MutationObserver(()=>{const on=m.classList.contains('show');if(on!==was){was=on;fit()}}).observe(m,{attributes:true,attributeFilter:['class']});
+ const k=new DOMMatrix(getComputedStyle(st).transform),r=[...document.querySelector('#digits').children].map(c=>c.getBoundingClientRect()).filter(x=>x.width);
+ if(!r.length)return;const low=Math.max(...r.map(x=>x.bottom))-k.f,over=low-(m.offsetTop-10);st.style.transform=over>0?`translateY(${-over}px)`:''};
+ let was;new MutationObserver(()=>{const on=m.classList.contains('show');if(on!==was){was=on;fit()}}).observe(m,{attributes:true,attributeFilter:['class']});
 let y=null,x;set.addEventListener('touchstart',e=>{y=set.scrollTop<=0&&e.touches.length===1&&!e.target.closest('input,canvas')?e.touches[0].clientY:null;x=e.touches[0].clientX},{passive:true});
 set.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(y!==null&&t.clientY-y>110&&Math.abs(t.clientX-x)<80)closeSheet();y=null},{passive:true});
 }
@@ -1254,88 +1265,89 @@ function openChat(c,title){const o=document.createElement('div');o.className='ch
   b.commit().then(()=>toast('Sent ✓')).catch(()=>{i.value=t;toast('Message not sent.')})};
  o.querySelector('form').onsubmit=e=>{e.preventDefault();const i=o.querySelector('input'),t=i.value.trim();if(t)send(t)};o.querySelector('.rp').onclick=()=>send(report())}
 const hms=v=>{v=Math.max(0,v|0);return`${v/3600|0}:${String(v/60%60|0).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`};
-const today=()=>D.sessions.filter(x=>x.e>=+dayStart()),sum=a=>a.reduce((n,x)=>n+x.d,0),byTag=a=>a.reduce((m,x)=>(m[x.g||'No tag']=(m[x.g||'No tag']||0)+x.d,m),{});
-function report(){const t=today(),tm=x=>new Date(x).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),rm=(D.rm||[]).filter(x=>x.at>=+dayStart());
- return['Report today: '+hms(sum(t)),...Object.entries(byTag(t)).map(([g,v])=>g+' '+hms(v)),`Added by hand: ${hms(sum(t.filter(x=>x.man&&x.d>0)))}`,`Removed: ${hms(sum(rm)-sum(t.filter(x=>x.man&&x.d<0)))}`,...t.slice(-6).map(x=>`${tm(x.e)} ${x.g||''} ${x.d<0?'-':''}${hms(Math.abs(x.d))}${x.man?' (manual)':x.m==='tm'?' (timer)':''}`)].join('\n').slice(0,300)}
-let myRooms=[],sent='';
-let roomsFor='';function pub(){if(!me||!prof)return;if(roomsFor!==me.uid){roomsFor=me.uid;myRooms=[];sent='';F.onSnapshot(F.query(F.collection(db,'rooms'),F.where('members','array-contains',me.uid)),q=>{myRooms=(q.docs||[]).map(d=>({id:d.id,...d.data()}))},()=>roomsFor='');return}const o=sw.st?sw:tm.st?tm:null,t=today(),ch={};
- for(const r of myRooms)if(r.ch?.len){const c=r.ch,end=c.at+c.len*36e5;ch[r.id]=sum(D.sessions.filter(x=>!x.man&&(!c.tag||x.g===c.tag)&&x.e>=c.at&&x.e<=end))}
- const live={day:day(),sec:sum(t),tags:byTag(t),since:o?Math.round((o.st-o.el+o.sv)/1000)*1000:0,tag:D.tag||'',ch},k=me.uid+JSON.stringify(live);
- if(k!==sent){sent=k;F.updateDoc(ref('users',me.uid),{live}).catch(()=>sent='')}}
-setInterval(pub,3000);document.addEventListener('visibilitychange',()=>setTimeout(pub,400));
-const pass=(x,r,by)=>{const o=r.members.filter(u=>u!==by);return o.length>0&&!x.no.length&&(o.every(u=>x.ok.includes(u))||(by!==r.owner&&x.ok.includes(r.owner)&&Date.now()-x.at>36e5))};
-async function loadRooms(){myRooms=(await F.getDocs(F.query(F.collection(db,'rooms'),F.where('members','array-contains',me.uid)))).docs.map(d=>({id:d.id,...d.data()}))}
-/* rooms home: update only what changed, so nothing flickers */
+let sent='';
+/* one small write when study starts or stops; an idle second device never overwrites */
+function pub(){if(!me||!prof)return;const o=sw.st?sw:tm.st?tm:null,live={since:o?Math.round((o.st-o.el+o.sv)/1000)*1000:0,tag:o?D.tag||'':'',with:duoWith},k=me.uid+JSON.stringify(live);
+ if(k===sent)return;const first=!sent.startsWith(me.uid);sent=k;if(first&&!o&&!duoWith)return;F.updateDoc(ref('users',me.uid),{live}).catch(()=>sent='')}
+setInterval(pub,2000);document.addEventListener('visibilitychange',()=>setTimeout(pub,400));
 const put=(e,x)=>{if(e&&e._h!==x){e._h=x;e.innerHTML=x}},running=l=>l?.since&&Date.now()-l.since<216e5;
-const tSec=u=>(u.live?.day===day()?+u.live.sec||0:+u.days?.[day()]||0)+(running(u.live)?(Date.now()-u.live.since)/1000:0);
-const wSec=u=>[1,2,3,4,5,6].reduce((n,i)=>n+(+u.days?.[day()-i]||0),tSec(u));
-const oops=x=>toast(x.code==='permission-denied'?'Not allowed. Publish the latest rules in Firebase.':x.message);
-let hU={},hSub={},inc=[],out=[],homeFor='';
-const watch=(u,cb)=>{if(!hSub[u])hSub[u]=F.onSnapshot(ref('users',u),d=>{hU[u]=d.data();cb?.()},()=>delete hSub[u])};
-const card=(u,extra='')=>`<div class="fc" data-u="${h(u)}">${getAvatar(hU[u].av)}<div class="fi"><b>${h(hU[u].name)}</b><small><i class="dot2"></i><span class="st"></span></small>${extra}</div><div class="fn"><span class="td"></span><small class="wk"></small></div></div>`;
-const tick=root=>root.querySelectorAll('.fc').forEach(c=>{const u=hU[c.dataset.u];if(!u)return;const on=running(u.live);c.querySelector('.dot2').hidden=!on;c.querySelector('.st').textContent=on?'Studying now':'Not studying';c.querySelector('.td').textContent=hms(tSec(u));c.querySelector('.wk').textContent='Week '+hms(wSec(u))});
-function home(B){if(homeFor!==me.uid){homeFor=me.uid;const q=k=>F.query(F.collection(db,'requests'),F.where(k,'==',me.uid));
-  F.onSnapshot(q('to'),s=>{inc=(s.docs||[]).filter(d=>d.data().st==='new');paint()},oops);
-  F.onSnapshot(q('from'),s=>{out=s.docs||[];for(const d of out)if(d.data().st==='ok')F.updateDoc(ref('users',me.uid),{friends:F.arrayUnion(d.data().to)}).then(()=>F.deleteDoc(d.ref)).catch(oops)},oops);
+const extra=u=>running(u.live)?(Date.now()-u.live.since)/1000:0,daySec=(u,d)=>(+u.days?.[d]||0)+(d===day()?extra(u):0);
+const tSec=u=>daySec(u,day()),wSec=u=>Array.from({length:(day()-1)%7+1},(_,i)=>i).reduce((n,i)=>n+daySec(u,day()-i),0);
+const oops=x=>toast(x.code==='permission-denied'?'Not allowed. Publish the latest rules.':x.message);
+let hU={},hSub={},inc=[],out=[],chs=[],homeFor='',view='home';
+const watch=u=>{if(!hSub[u])hSub[u]=F.onSnapshot(ref('users',u),d=>{hU[u]=d.data();paint()},()=>delete hSub[u])};
+function home(B){if(homeFor!==me.uid){homeFor=me.uid;const q=(c,k,op='==')=>F.query(F.collection(db,c),F.where(k,op,me.uid));
+  F.onSnapshot(q('requests','to'),s=>{inc=(s.docs||[]).filter(d=>d.data().st==='new');paint()},oops);
+  F.onSnapshot(q('requests','from'),s=>{out=s.docs||[];for(const d of out)if(d.data().st==='ok'&&!(prof.friends||[]).includes(d.data().to))F.updateDoc(ref('users',me.uid),{friends:F.arrayUnion(d.data().to)}).catch(oops);paint()},oops);
+  F.onSnapshot(q('challenges','members','array-contains'),s=>{chs=(s.docs||[]).map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.end-a.end);paint()},oops);
   setInterval(paint,1000)}
- if(!B.querySelector('#hm')){B.innerHTML='<div id="hm"><button class="xb" data-h="fr">Add friend<b class="bdg"></b></button><div class="hr"></div><h3>Today</h3><div class="fl"></div><div class="inv"><small>Bring a friend into the race</small><button class="xb" data-h="inv">Share invite link</button></div><h3>Rooms</h3><div class="rl"></div><button class="xb" data-h="new">Create room</button></div>';
-  B.querySelector('#hm').onclick=e=>{const t=e.target.closest('[data-h],[data-r]');if(!t)return;if(t.dataset.r)openRoom(t.dataset.r);else if(t.dataset.h==='fr')friendSheet();else if(t.dataset.h==='inv')invite();else if(t.dataset.h==='go')studyNow();else newRoom()};invited()}
+ if(!B.querySelector('#hm')){B.innerHTML='<div id="hm"><div class="two"><button class="xb" data-v="home">Home</button><button class="xb" data-v="ch">Challenges</button></div><div data-p="home"><button class="xb nf" data-h="nf">New friends<b class="bdg"></b></button><div class="hr"></div><h3>Today</h3><div class="fl"></div></div><div data-p="ch"><button class="xb" data-h="new">New challenge</button><div class="cl"></div></div></div>';
+  B.querySelector('#hm').onclick=e=>{const t=e.target.closest('button,[data-u]');if(!t)return;const d=t.dataset;
+   if(d.v){view=d.v;paint()}else if(d.h==='nf')friends();else if(d.h==='inv')invite();else if(d.h==='go')studyNow();else if(d.h==='new')newCh();
+   else if(d.del){if(!d.sure){d.sure=1;t.textContent='Tap to confirm';return}const c=chs.find(x=>x.id===d.del);(c.owner===me.uid?F.deleteDoc(ref('challenges',c.id)):F.updateDoc(ref('challenges',c.id),{members:F.arrayRemove(me.uid)})).then(()=>toast('Done ✓')).catch(oops)}
+   else if(d.duo)duo(d.duo);else if(d.u)report(d.u)};invited()}
  paint()}
-function paint(){const m=$('#hm');if(!m||!me||!prof)return;const ids=[me.uid,...(prof.friends||[])];ids.forEach(u=>watch(u,paint));
- const list=ids.filter(u=>hU[u]).sort((a,b)=>tSec(hU[b])-tSec(hU[a])),on=list.find(u=>u!==me.uid&&running(hU[u].live))||(running(hU[me.uid]?.live)?me.uid:'');
- put(m.querySelector('.hr'),`<div class="hero ${on?'on':''}"><small>${on?(on===me.uid?'You are':h(hU[on].name)+' is')+' studying now':'Nobody is studying now'}</small><div class="big"></div><small class="tg"></small>${on===me.uid?'':`<button class="xb" data-h="go">${on?'Study too':'Start first'}</button>`}</div>`);
- put(m.querySelector('.fl'),list.map((u,i)=>`<div class="fc rk" data-u="${h(u)}"><b>${i+1}</b>${getAvatar(hU[u].av)}<div class="fi"><div class="top"><b>${u===me.uid?'You':h(hU[u].name)}</b><span class="td"></span></div><div class="pbar"><i></i></div><small class="wk"></small></div></div>`).join(''));
- put(m.querySelector('.rl'),myRooms.map(r=>`<button class="fc" data-r="${h(r.id)}"><span class="ini">${h(r.name?.[0]||'?')}</span><div class="fi"><b>${h(r.name)}</b><small>${r.members.length} members</small></div></button>`).join('')||'<small>No rooms yet. Create one and invite your friends.</small>');
+function chTime(u,c){const end=Math.min(c.end,Date.now());let s=0;for(const[e,d]of Object.entries(u.log||{})){const t=+e,v=+d||0;if(v>0)s+=Math.max(0,Math.min(t,c.end)-Math.max(t-v*1000,c.start))/1000;else if(t>c.start&&t<=c.end)s+=v}
+ if(running(u.live))s+=Math.max(0,end-Math.max(u.live.since,c.start))/1000;return Math.max(0,s)}
+const left=ms=>ms>=864e5?`${Math.floor(ms/864e5)}d ${Math.floor(ms/36e5%24)}h left`:hms(ms/1000)+' left';
+function paint(){const m=$('#hm');if(!m||!me||!prof)return;const ids=[me.uid,...(prof.friends||[])];ids.forEach(watch);chs.forEach(c=>c.members.forEach(watch));
+ m.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==view);m.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('sel',b.dataset.v===view));
  m.querySelector('.bdg').textContent=inc.length||'';
- const who=hU[on||me.uid],max=Math.max(1,...list.map(u=>tSec(hU[u])));m.querySelector('.hr .big').textContent=hms(on?(Date.now()-who.live.since)/1000:0);m.querySelector('.hr .tg').textContent=on?who.live.tag||'':'';
- m.querySelectorAll('.fl .fc').forEach(c=>{const u=hU[c.dataset.u];c.querySelector('.td').textContent=hms(tSec(u));c.querySelector('.wk').textContent=(running(u.live)?'Studying now · ':'')+'Week '+hms(wSec(u));c.querySelector('.pbar i').style.width=tSec(u)/max*100+'%'})}
-function studyNow(){document.querySelector('#soc [data-close]')?.click();if(sw.st||tm.st)return;$('#menu').classList.add('modes');$('#menu [data-m=sw]').click();setTimeout(()=>{$('#play').click();toast('Stopwatch started ✓')},250)}
+ const list=ids.filter(u=>hU[u]).sort((a,b)=>tSec(hU[b])-tSec(hU[a])),on=ids.filter(u=>hU[u]&&running(hU[u].live));
+ put(m.querySelector('.hr'),on.length?`<div class="deck">${on.map((u,i)=>`<div class="hero on" data-s="${h(u)}"><small>${u===me.uid?'You are':h(hU[u].name)+' is'} studying now</small><div class="big"></div><small class="ttag"></small>${u===me.uid?'':`<button class="xb nf" data-duo="${h(u)}">Study with ${h(hU[u].name)}</button>`}${on.length>1?`<small>${i+1} / ${on.length} · swipe up or down</small>`:''}</div>`).join('')}</div>`:'<div class="hero"><small>Nobody is studying now</small><div class="big">0:00:00</div><button class="xb" data-h="go">Start first</button></div>');
+ m.querySelectorAll('[data-s]').forEach(c=>{const l=hU[c.dataset.s].live;c.querySelector('.big').textContent=hms(extra(hU[c.dataset.s]));c.querySelector('.ttag').textContent=l.tag||''});
+ put(m.querySelector('.fl'),list.map((u,i)=>`<div class="fc rk" data-u="${h(u)}"><b>${i+1}</b>${getAvatar(hU[u].av)}<div class="fi"><div class="top"><b>${u===me.uid?'You':h(hU[u].name)}</b><span class="td"></span></div><div class="pbar"><i></i></div><small class="wk"></small></div></div>`).join(''));
+ const max=Math.max(1,...list.map(u=>tSec(hU[u])));m.querySelectorAll('.fl .fc').forEach(c=>{const u=hU[c.dataset.u];c.querySelector('.td').textContent=hms(tSec(u));c.querySelector('.wk').textContent='Week '+hms(wSec(u))+' · tap for report';c.querySelector('.pbar i').style.width=tSec(u)/max*100+'%'});
+ put(m.querySelector('.cl'),chs.map(c=>`<div class="hero chal" data-c="${h(c.id)}"><b class="cn">${h(c.name)}</b><div class="cring"><div><span class="lf"></span></div></div>${c.members.filter(u=>hU[u]).map(u=>`<div class="fc" data-m="${h(u)}"><i class="medal"></i>${getAvatar(hU[u].av)}<div class="fi"><div class="top"><b>${u===me.uid?'You':h(hU[u].name)}</b><span class="td"></span></div><div class="pbar"><i></i></div><small class="wk"></small></div></div>`).join('')}<button class="lk2" data-del="${h(c.id)}">${c.owner===me.uid?'Delete challenge':'Leave'}</button></div>`).join('')||'<div class="hero"><b>No challenges yet</b><small>Start one and see who comes first.</small></div>');
+ const now=Date.now();m.querySelectorAll('[data-c]').forEach(e=>{const c=chs.find(x=>x.id===e.dataset.c);if(!c)return;e.querySelector('.lf').textContent=now<c.start?'Starts soon':now<c.end?left(c.end-now):'Finished';
+  e.querySelector('.cring').style.setProperty('--p',Math.max(0,Math.min(100,(now-c.start)/(c.end-c.start)*100))+'%');
+  const rows=[...e.querySelectorAll('[data-m]')].map(r=>({r,v:chTime(hU[r.dataset.m],c)})).sort((a,b)=>b.v-a.v),top=Math.max(1,rows[0]?.v||0,(+c.goal||0)*3600);
+  rows.forEach(({r,v},i)=>{r.style.order=i+1;r.classList.toggle('lead',i===0&&v>0);r.querySelector('.medal').textContent=i+1;r.querySelector('.td').textContent=hms(v);r.querySelector('.pbar i').style.width=Math.min(100,v/top*100)+'%';const done=+c.goal&&v>=c.goal*3600;r.querySelector('.wk').textContent=+c.goal?(done?'Goal reached ✓':hms(c.goal*3600-v)+' to goal'):(i===0&&v>0?'Leading':'');
+   if(done&&!localStorage.getItem('g'+c.id+r.dataset.m)){localStorage.setItem('g'+c.id+r.dataset.m,1);party()}});
+  e.querySelector('.cn').style.order=-2;e.querySelector('.cring').style.order=-1;e.querySelector('.lk2').style.order=99})}
+function party(){for(let i=0;i<40;i++){const d=document.createElement('i');d.className='conf';d.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 60%);animation-delay:${Math.random()*.5}s`;document.body.append(d);setTimeout(()=>d.remove(),2600)}}
+function roomPop(html){const o=document.createElement('div');o.className='popw';o.innerHTML=`<div class="popb">${html}<button class="xb" data-no>Close</button></div>`;document.body.append(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-no]'))o.remove()});return o}
+const sendReq=(to,name)=>F.setDoc(ref('requests',me.uid+'_'+to),{from:me.uid,to,name:prof.name,st:'new'}).then(()=>toast('Request sent ✓')).catch(oops);
+function friends(){const o=roomPop('<h2>New friends</h2><input class="q" placeholder="Search a username" autocapitalize="off"><div class="res"></div><div class="in"></div><div class="out"></div><button class="xb nf" data-inv>Share my invite link</button>'),row=(u,name,b)=>`<div class="fc">${hU[u]?getAvatar(hU[u].av):''}<div class="fi"><b>${h(name)}</b></div>${b}</div>`;
+ let found=[],tm;const draw=()=>{if(!o.isConnected)return clearInterval(iv);const fr=prof.friends||[],to=out.map(d=>d.data().to),wait=out.filter(d=>!fr.includes(d.data().to));
+  put(o.querySelector('.res'),found.map(f=>row(f.u,hU[f.u]?.name||f.n,fr.includes(f.u)?'<small>Friends ✓</small>':to.includes(f.u)?'<small>Sent ✓</small>':`<button class="xb" data-add="${h(f.u)}">Add</button>`)).join(''));
+  put(o.querySelector('.in'),inc.length?'<h3>Want to add you</h3>'+inc.map(d=>row(d.data().from,d.data().name,`<button class="xb ok" data-a="${h(d.id)}">Accept</button><button class="xb" data-x="${h(d.id)}">✕</button>`)).join(''):'');
+  wait.forEach(d=>watch(d.data().to));put(o.querySelector('.out'),wait.length?'<h3>Waiting for them</h3>'+wait.map(d=>row(d.data().to,hU[d.data().to]?.name||'…',`<button class="xb" data-x="${h(d.id)}">Cancel</button>`)).join(''):'')};
+ const iv=setInterval(draw,500);inc.forEach(d=>watch(d.data().from));draw();
+ o.addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(async()=>{const v=e.target.value.trim().toLowerCase();if(v.length<2){found=[];return}try{const q=await F.getDocs(F.query(F.collection(db,'usernames'),F.orderBy(F.documentId()),F.startAt(v),F.endAt(v+'\uf8ff'),F.limit(6)));found=q.docs.map(d=>({n:d.id,u:d.data().uid})).filter(f=>f.u&&f.u!==me.uid);found.forEach(f=>watch(f.u))}catch(x){oops(x)}},400)});
+ o.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+  if(d.inv!==undefined)invite();else if(d.add)sendReq(d.add);else if(d.a)F.updateDoc(ref('users',me.uid),{friends:F.arrayUnion(d.a.split('_')[0])}).then(()=>F.updateDoc(ref('requests',d.a),{st:'ok'})).then(()=>toast('Friend added ✓')).catch(oops);
+  else if(d.x)F.deleteDoc(ref('requests',d.x)).then(()=>toast('Removed')).catch(oops)})}
+const local=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function newCh(){const o=roomPop(`<h2>New challenge</h2><input class="n" maxlength="30" placeholder="Name"><label>Starts<input class="s" type="datetime-local" value="${local(Date.now())}"></label><label>Ends<input class="e" type="datetime-local" value="${local(Date.now()+6048e5)}"></label><input class="g" type="number" min="0" placeholder="Goal in hours (optional)">${(prof.friends||[]).filter(u=>hU[u]).map(u=>`<label class="fc"><input type="checkbox" value="${h(u)}">${h(hU[u].name)}</label>`).join('')}<button class="xb" data-mk>Start challenge</button>`),q=s=>o.querySelector(s);
+ o.addEventListener('click',e=>{if(!e.target.closest('[data-mk]'))return;const name=q('.n').value.trim(),start=new Date(q('.s').value).getTime(),end=new Date(q('.e').value).getTime(),m=[...o.querySelectorAll(':checked')].map(i=>i.value);
+  if(!name||!m.length)return toast('Add a name and pick a friend.');if(!(end>start))return toast('The end must be after the start.');
+  F.addDoc(F.collection(db,'challenges'),{name,owner:me.uid,members:[me.uid,...m],start,end,goal:Math.max(0,+q('.g').value||0)}).then(()=>{o.remove();toast('Challenge started ✓')}).catch(oops)})}
+let VIEW=null;
+const sessionsOf=u=>{const list=[],used={};for(const[e,d]of Object.entries(u.log||{})){const v=Math.round(+d)||0;if(!v)continue;const k=Math.floor((+e+72e5)/864e5);used[k]=(used[k]||0)+v;list.push({e:+e,d:v,m:'sw',g:u.tg?.[e]||''})}
+ for(const[k,v]of Object.entries(u.days||{})){const r=Math.round(+v||0)-(used[k]||0);if(r>59)list.push({e:k*864e5+36e6,d:r,m:'sw',g:''})}
+ if(running(u.live))list.push({e:Date.now(),d:Math.round(extra(u)),m:'sw',g:u.live.tag||''});return list};
+for(const name of['renderRep','renderProg']){const orig=window[name];window[name]=function(...a){const u=VIEW&&hU[VIEW];if(!u)return orig(...a);const S=D.sessions,T=D.tags;D.sessions=sessionsOf(u);D.tags=[...new Set(D.sessions.map(x=>x.g).filter(Boolean))].map((n,i)=>({n,c:`hsl(${i*67+200} 60% 60%)`}));try{return orig(...a)}finally{D.sessions=S;D.tags=T}}}
+function report(uid){VIEW=uid===me.uid?null:uid;document.querySelector('#socX')?.click();setTimeout(()=>{openSheet('rep');$('#rep').classList.toggle('ro',!!VIEW);$('#rep h2').textContent=VIEW?hU[uid].name:'Reports'},250)}
+new MutationObserver(()=>{const r=$('#rep');if(VIEW&&!r.classList.contains('open')){VIEW=null;r.classList.remove('ro');r.querySelector('h2').textContent='Reports';setTimeout(()=>$('#socBtn').click(),250)}}).observe($('#rep'),{attributes:true,attributeFilter:['class']});
+/* study together: two clocks, one shared pause */
+let duoWith='';const asked=new Set();
+const myWatch=on=>{if(!!sw.st===on)return;const m=$('#menu');m.classList.add('modes');$('#menu [data-m=sw]').click();setTimeout(()=>{if(!!sw.st!==on)$('#play').click()},200)};
+function duo(uid){if(duoWith)return;duoWith=uid;document.querySelector('#socX')?.click();myWatch(true);
+ const o=document.createElement('div');o.className='chat duo';o.innerHTML=`<p class="stat"></p><div class="pair">${[uid,me.uid].map(u=>`<div class="side" data-u="${h(u)}">${hU[u]?getAvatar(hU[u].av):''}<b>${u===me.uid?'You':h(hU[u]?.name||'')}</b><span></span><small></small></div>`).join('')}</div><div class="tg2"><small>Studied together</small><div class="big">0:00:00</div></div><div class="two"><button class="xb" data-p></button><button class="xb danger" data-l>Leave</button></div>`;document.body.append(o);
+ let prev=running(hU[uid]?.live),both=0,at=Date.now();
+ const iv=setInterval(()=>{const f=hU[uid],p=running(f?.live),joined=f?.live?.with===me.uid,now=Date.now();
+  if(p!==prev){if(prev&&!p&&sw.st){myWatch(false);toast('Paused together')}else if(!prev&&p&&!sw.st){myWatch(true);toast('Resumed together')}prev=p}
+  if(sw.st&&p)both+=now-at;at=now;o.querySelector('.stat').textContent=joined?(p?'Studying together':'Paused'):'Waiting for your friend to join…';
+  o.querySelectorAll('.side').forEach(e=>{const u=hU[e.dataset.u];if(!u)return;const mine=e.dataset.u===me.uid,on=mine?!!sw.st:p;e.classList.toggle('on',on);e.querySelector('span').textContent=hms(mine?el(sw)/1000:extra(u));e.querySelector('small').textContent='Today '+hms(tSec(u))});
+  o.querySelector('.big').textContent=hms(both/1000);o.querySelector('[data-p]').textContent=sw.st?'Pause both':'Resume'},500);
+ o.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p!==undefined)myWatch(!sw.st);else{clearInterval(iv);duoWith='';o.remove();pub()}}}
+setInterval(()=>{if(!me||!prof)return;for(const f of prof.friends||[]){watch(f);const l=hU[f]?.live,inv=running(l)&&l.with===me.uid;if(!inv){if(l?.with!==me.uid)asked.delete(f);continue}
+ if(duoWith||asked.has(f))continue;asked.add(f);const o=roomPop(`<h2>${h(hU[f].name)}</h2><p>wants to study with you now.</p><button class="xb nf" data-join>Join</button>`);o.querySelector('[data-join]').onclick=()=>{o.remove();duo(f)}}},3000);
+function studyNow(){document.querySelector('#socX')?.click();if(sw.st||tm.st)return;$('#menu').classList.add('modes');$('#menu [data-m=sw]').click();setTimeout(()=>{$('#play').click();toast('Stopwatch started ✓')},250)}
 function invite(){const url=location.origin+location.pathname+'?add='+encodeURIComponent(prof.name);(navigator.share?navigator.share({title:'Tick',text:'Study with me on Tick',url}):navigator.clipboard.writeText(url).then(()=>toast('Link copied ✓'))).catch(()=>{})}
 async function invited(){const n=localStorage.getItem('tick.add');if(!n)return;localStorage.removeItem('tick.add');try{const d=await F.getDoc(ref('usernames',n.toLowerCase())),to=d.exists()&&d.data().uid;if(!to||to===me.uid||(prof.friends||[]).includes(to))return;
- const o=roomPop(`<h2>Friend invite</h2><p>Add ${h(n)} as a friend?</p><button class="xb" data-yes>Send request</button>`);o.querySelector('[data-yes]').onclick=()=>F.setDoc(ref('requests',me.uid+'_'+to),{from:me.uid,to,name:prof.name,st:'new'}).then(()=>{o.remove();toast('Request sent ✓')}).catch(oops)}catch(x){oops(x)}}
-function roomPop(html){const o=document.createElement('div');o.className='popw';o.innerHTML=`<div class="popb">${html}<button class="xb" data-no>Close</button></div>`;document.body.append(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-no]'))o.remove()});return o}
-async function friendSheet(){const o=roomPop('<h2>Friends</h2><div class="in"></div><input placeholder="Search by username" autocapitalize="off"><div class="res"></div>'),i=o.querySelector('input');let all=[];
- const draw=()=>{if(!o.isConnected)return clearInterval(iv);const v=i.value.trim().toLowerCase(),sent=out.map(d=>d.data().to);
-  put(o.querySelector('.in'),inc.map(d=>`<div class="fc"><div class="fi"><b>${h(d.data().name)}</b></div><button class="xb" data-a="${h(d.id)}">Accept</button><button class="xb" data-x="${h(d.id)}">Reject</button></div>`).join(''));
-  put(o.querySelector('.res'),v?all.filter(d=>d.id!==me.uid&&d.data().name?.toLowerCase().includes(v)).slice(0,6).map(d=>{const s=(prof.friends||[]).includes(d.id)?'Friends':sent.includes(d.id)?'Sent':'';return`<div class="fc">${getAvatar(d.data().av)}<div class="fi"><b>${h(d.data().name)}</b></div>${s?`<small>${s}</small>`:`<button class="xb" data-add="${h(d.id)}">Add</button>`}</div>`}).join('')||'<small>No one found.</small>':'')};
- const iv=setInterval(draw,500);i.oninput=draw;
- o.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.add)F.setDoc(ref('requests',me.uid+'_'+d.add),{from:me.uid,to:d.add,name:prof.name,st:'new'}).then(()=>toast('Request sent ✓')).catch(oops);
-  else if(d.a)F.updateDoc(ref('users',me.uid),{friends:F.arrayUnion(d.a.split('_')[0])}).then(()=>F.updateDoc(ref('requests',d.a),{st:'ok'})).then(()=>toast('Friend added ✓')).catch(oops);
-  else if(d.x)F.deleteDoc(ref('requests',d.x)).then(()=>toast('Request rejected')).catch(oops)});
- try{all=(await F.getDocs(F.query(F.collection(db,'users'),F.limit(200)))).docs}catch(x){oops(x)}draw()}
-const picks=ids=>ids.filter(u=>hU[u]).map(u=>`<label class="fc"><input type="checkbox" value="${h(u)}"> ${h(hU[u].name)}</label>`).join('')||'<small>Add a friend first.</small>';
-function newRoom(){const o=roomPop(`<h2>Create room</h2><input maxlength="30" placeholder="Room name">${picks(prof.friends||[])}<button class="xb" data-mk>Create</button>`);
- o.addEventListener('click',e=>{if(!e.target.closest('[data-mk]'))return;const name=o.querySelector('input').value.trim(),m=[...o.querySelectorAll(':checked')].map(i=>i.value);if(!name||!m.length)return toast('Name the room and pick a friend.');
-  F.addDoc(F.collection(db,'rooms'),{name,owner:me.uid,members:[me.uid,...m]}).then(()=>{o.remove();toast('Room created ✓')}).catch(oops)})}
-function openRoom(id){const o=document.createElement('div');o.className='chat';o.innerHTML='<header><button class="xb" data-b>Back</button><b></b><button class="xb danger" data-end></button></header><div class="msgs"><div class="ban"></div><div class="ml"></div><div class="rq"></div><div class="tools"></div></div>';document.body.append(o);
- let r,adj=[],built='';const subs=[],q=s=>o.querySelector(s);
- const close=()=>{clearInterval(iv);subs.forEach(f=>f());o.remove()};
- const draw=()=>{if(!r||!o.isConnected)return;const own=r.owner===me.uid,c=r.ch?.len?r.ch:null,now=Date.now(),end=c&&c.at+c.len*36e5;
-  r.members.forEach(u=>watch(u,draw));q('header b').textContent=r.name;const x=q('[data-end]');if(!x.dataset.sure)x.textContent=own?'Delete room':'Leave';
-  const done=u=>{const l=hU[u]?.live||{};return(+l.ch?.[id]||0)+(running(l)&&(!c.tag||l.tag===c.tag)?Math.max(0,Math.min(now,end)-Math.max(l.since,c.at))/1000:0)+adj.filter(a=>a.uid===u&&a.st==='ok'&&a.at>=c.at&&a.at<=end).reduce((n,a)=>n+a.min*60,0)};
-  put(q('.ban'),c?'<div class="hero"><small class="bt"></small><div class="big"></div><small class="hi"></small></div>':`<div class="hero"><small>No challenge yet${own?'. Start one below.':'.'}</small></div>`);
-  if(c){q('.bt').textContent=now<end?'Challenge ends in':'Challenge ended';q('.big').textContent=now<end?hms((end-now)/1000):'✓';q('.hi').textContent=`${c.len}h challenge${c.goal?`, goal ${c.goal}h each`:''}${c.tag?', tag '+c.tag:''}`}
-  const list=r.members.filter(u=>hU[u]).sort((a,b)=>c?done(b)-done(a):tSec(hU[b])-tSec(hU[a]));
-  put(q('.ml'),list.map(u=>card(u,(c?'<div class="pbar"><i></i></div><small class="chs"></small>':'')+(own&&u!==me.uid?`<button class="lk2" data-kick="${h(u)}">Remove</button>`:''))).join(''));tick(q('.ml'));
-  if(c)q('.ml').querySelectorAll('.fc').forEach(e=>{const v=done(e.dataset.u),max=(c.goal||c.len)*3600;e.querySelector('.pbar i').style.width=Math.max(0,Math.min(100,v/max*100))+'%';e.querySelector('.chs').textContent=`In challenge ${hms(v)}${c.goal&&v>=max?' · Finished ✓':''}`});
-  put(q('.rq'),adj.filter(a=>a.st==='new'&&(own||a.uid===me.uid)).map(a=>`<div class="fc"><div class="fi"><b>${h(a.name)} ${a.min>0?'+':''}${a.min}m</b><small>${h(a.why)}</small></div>${own?`<button class="xb" data-ok="${h(a.id)}">Approve</button><button class="xb" data-no2="${h(a.id)}">Reject</button>`:'<small>Waiting for admin</small>'}</div>`).join(''));
-  const add=(prof.friends||[]).filter(u=>!r.members.includes(u)),key=[own,...r.members,...add,...list.slice().sort()].join();
-  if(key!==built){built=key;q('.tools').innerHTML=(own?`<h3>New challenge</h3><div class="row"><input class="cl" type="number" min="1" placeholder="Lasts (hours)"><input class="cg" type="number" min="0" placeholder="Goal (optional)"><input class="ct" maxlength="30" placeholder="Tag (optional)"><button class="xb" data-ch>Start</button><button class="xb" data-stop>End</button></div><h3>Add member</h3><div class="row">${add.filter(u=>hU[u]).map(u=>`<button class="xb" data-am="${h(u)}">+ ${h(hU[u].name)}</button>`).join('')||'<small>All your friends are here.</small>'}</div>`:'')+`<h3>${own?'Change time':'Ask to change time'}</h3><div class="row">${own?`<select class="who">${list.map(u=>`<option value="${h(u)}">${h(hU[u].name)}</option>`).join('')}</select>`:''}<input class="am" type="number" placeholder="Minutes"><input class="why" maxlength="100" placeholder="Reason"><button class="xb" data-adj>${own?'Apply':'Send'}</button></div>`;add.forEach(u=>watch(u,draw))}};
- const iv=setInterval(draw,1000),up=(data,msg)=>F.updateDoc(ref('rooms',id),data).then(()=>toast(msg)).catch(oops);
- subs.push(F.onSnapshot(ref('rooms',id),d=>{r=d.data();if(!r){close();return}if(r.ch){r.ch.len=+r.ch.len||0;r.ch.goal=+r.ch.goal||0}draw()},()=>close()));
- subs.push(F.onSnapshot(F.collection(db,'rooms',id,'adj'),s=>{adj=(s.docs||[]).map(d=>({id:d.id,...d.data(),min:Math.trunc(+d.data().min)||0}));draw()},oops));
- o.onclick=e=>{const t=e.target.closest('button');if(!t||!r)return;const d=t.dataset,own=r.owner===me.uid;
-  if(d.b!==undefined)close();
-  else if(d.end!==undefined){if(!d.sure){d.sure=1;t.textContent='Tap to confirm';setTimeout(()=>{delete d.sure},3000);return}(own?F.deleteDoc(ref('rooms',id)):F.updateDoc(ref('rooms',id),{members:F.arrayRemove(me.uid)})).then(()=>{close();toast('Done ✓')}).catch(oops)}
-  else if(d.ch!==undefined){const len=+q('.cl').value,goal=+q('.cg').value||0;if(!(len>0&&len<=1000))return toast('Type how many hours it lasts.');up({ch:{at:Date.now(),len,goal,tag:q('.ct').value.trim()}},'Challenge started ✓')}
-  else if(d.stop!==undefined)up({ch:{at:0,len:0,goal:0,tag:''}},'Challenge ended');
-  else if(d.am)up({members:F.arrayUnion(d.am)},'Member added ✓');
-  else if(d.kick)up({members:F.arrayRemove(d.kick)},'Member removed');
-  else if(d.ok||d.no2)F.updateDoc(ref('rooms',id,'adj',d.ok||d.no2),{st:d.ok?'ok':'no'}).then(()=>toast('Saved ✓')).catch(oops);
-  else if(d.adj!==undefined){const min=Math.round(+q('.am').value),why=q('.why').value.trim();if(!min||Math.abs(min)>600||!why)return toast('Type minutes (up to 600) and a reason.');
-   const uid=own?q('.who').value:me.uid,pre=me.uid+'_'+day()+'_',k=[0,1,2,3,4].find(i=>!adj.some(a=>a.id===pre+i));if(!own&&k===undefined)return toast('Limit: 5 requests a day.');
-   (own?F.addDoc(F.collection(db,'rooms',id,'adj'),{uid,name:hU[uid].name,min,why,at:Date.now(),st:'ok'}):F.setDoc(ref('rooms',id,'adj',pre+k),{uid,name:prof.name,min,why,at:Date.now(),st:'new'})).then(()=>{q('.am').value=q('.why').value='';toast(own?'Time updated ✓':'Sent to admin ✓')}).catch(oops)}}}
+ const o=roomPop(`<h2>Friend invite</h2><p>Add ${h(n)} as a friend?</p><button class="xb" data-yes>Send request</button>`);o.querySelector('[data-yes]').onclick=()=>{o.remove();sendReq(to)}}catch(x){oops(x)}}
 function post(text,extra={}){const r=F.doc(F.collection(db,'events'));return [r,{uid:me.uid,name:prof.name,av:prof.av,text,at:Date.now(),...extra}]}
 const acts={
  google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
@@ -1357,9 +1369,8 @@ $('#soc').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)
  else if(d.adm){const v=prompt('Extra daily messages (0 to 40). This also resets today.','0');if(v!==null)run(()=>F.setDoc(ref('quota',d.adm),{extra:Math.min(40,Math.max(0,+v|0)),n:0},{merge:true}))}});
 
 // called by the timer: kind is 'log', 'added' or 'removed'
-window.xs=(x,kind)=>{if(!me||!prof||!x)return;const min=Math.round(x.d/60),b=F.writeBatch(db);
- b.set(ref('users',me.uid),{days:{[Math.floor((x.e+72e5)/864e5)]:F.increment(kind==='removed'?-x.d:x.d)}},{merge:true});
- b.commit().catch(()=>say('Could not sync time.'))};
+window.xs=(x,kind)=>{if(!me||!prof||!x)return;const v=kind==='removed'?-x.d:x.d,d=Math.floor((x.e+72e5)/864e5),i=F.increment(v);
+ F.setDoc(ref('users',me.uid),{days:{[d]:i},tags:{[d]:{[x.g||'No tag']:i}},log:{[x.e]:i},tg:{[x.e]:x.g||''}},{merge:true}).catch(()=>toast('Could not sync time.'))};
 // edited durations in the Edit time screen
 document.addEventListener('change',e=>{const r=e.target.closest?.('#edtBody .er');if(!r)return;const s=D.sessions[+r.dataset.i];if(!s)return;const old=s.d;setTimeout(()=>{const diff=s.d-old;if(diff)window.xs({...s,d:Math.abs(diff)},diff>0?'added':'removed')})},true);
 
@@ -1367,9 +1378,7 @@ let rdT;const redraw=()=>{clearTimeout(rdT);rdT=setTimeout(redrawNow,700)},redra
 A.onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];me=u;prof=null;quota={};feed=[];admin=false;document.activeElement?.blur();redraw();document.querySelector('.ov.gate')?.remove();if(!u)return;if(!u.emailVerified){me=null;gate(u);return}
  const on=(r,f)=>subs.push(F.onSnapshot(r,f,()=>{}));
  on(ref('users',u.uid),s=>{prof=s.data()?.name?s.data():null;document.activeElement?.blur();redraw()});
- on(ref('quota',u.uid),s=>{quota=s.data()||{};redraw()});
- on(F.query(F.collection(db,'events'),F.orderBy('at','desc'),F.limit(30)),s=>{feed=s.docs.map(d=>d.data()).reverse();redraw()});
- owner=false;F.getDocs(F.collection(db,'admins')).then(q=>{owner=admin=true;F.getDocs(F.collection(db,'usernames')).then(n=>n.docs.filter(d=>d.data().email).forEach(d=>F.setDoc(ref('usernames',d.id),{uid:d.data().uid}))).catch(()=>{});if(!q.docs.some(d=>d.id===u.uid))F.setDoc(ref('admins',u.uid),{owner:true})}).catch(()=>F.getDoc(ref('admins',u.uid)).then(d=>{admin=d.exists()}).catch(()=>{}))});
+ owner=false;F.getDocs(F.collection(db,'admins')).then(q=>{owner=admin=true;if(!q.docs.some(d=>d.id===u.uid))F.setDoc(ref('admins',u.uid),{owner:true})}).catch(()=>F.getDoc(ref('admins',u.uid)).then(d=>{admin=d.exists()}).catch(()=>{}))});
 
 /* account page, friend requests, onboarding */
 const ids=Array.from({length:10},(_,i)=>'avatar-'+String(i+1).padStart(2,'0')),avs=cur=>`<div class="avg">${ids.map(i=>`<button data-av="${i}" class="${i===cur?'on':''}">${getAvatar(i)}</button>`).join('')}</div>`;
@@ -1405,7 +1414,7 @@ const AX={pwPage:async()=>pwPage(),edit:async()=>{$('#ed').hidden=!$('#ed').hidd
  delNow:async()=>{const i=$('#dPw');if(i)await A.reauthenticateWithCredential(me,A.EmailAuthProvider.credential(me.email,i.value));else await A.reauthenticateWithPopup(me,new A.GoogleAuthProvider());
   const u=me,name=prof.name;await wipe(u.uid,name);await A.deleteUser(u);localStorage.clear();toast('Account deleted ✓');setTimeout(()=>location.reload(),1500)},
  admin:async()=>{if(!admin)return;const q=await F.getDocs(F.query(F.collection(db,'users'),F.limit(500))),ad=owner?(await F.getDocs(F.collection(db,'admins'))).docs.map(d=>d.id):[];
-  $('#adm').innerHTML=q.docs.filter(d=>d.id!==me.uid).map(d=>`<div class="au" data-u="${h(d.id)}" data-n="${h(d.data().name)}"><b>${h(d.data().name||d.id)}</b><input type="number" min="0" max="50" placeholder="Daily limit" aria-label="Daily limit"><button class="xb" data-a="lim">Set limit</button><button class="xb" data-a="rst">Reset today</button><button class="xb danger" data-a="kill">Delete</button>${owner?`<button class="xb" data-a="adm">${ad.includes(d.id)?'Remove admin':'Make admin'}</button>`:''}</div>`).join('')||'<p>No other users.</p>'}};
+  $('#adm').innerHTML=q.docs.filter(d=>d.id!==me.uid).map(d=>`<div class="au" data-u="${h(d.id)}" data-n="${h(d.data().name)}"><b>${h(d.data().name||d.id)}</b><button class="xb danger" data-a="kill">Delete</button>${owner?`<button class="xb" data-a="adm">${ad.includes(d.id)?'Remove admin':'Make admin'}</button>`:''}</div>`).join('')||'<p>No other users.</p>'}};
 async function wipe(uid,name){const get=(c,k)=>F.getDocs(F.query(F.collection(db,c),F.where(k,'==',uid))).then(q=>q.docs);
  for(const d of [...await get('events','uid'),...await get('requests','from'),...await get('requests','to')])await F.deleteDoc(d.ref);
  await F.deleteDoc(ref('quota',uid)).catch(()=>{});if(name)await F.deleteDoc(ref('usernames',name.toLowerCase()));await F.deleteDoc(ref('users',uid))}
